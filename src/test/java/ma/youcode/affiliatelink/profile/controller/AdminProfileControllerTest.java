@@ -20,86 +20,87 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(AdminProfileController.class)
 public class AdminProfileControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @MockitoBean
-    private AdminProfileService adminProfileService;
+        @MockitoBean
+        private AdminProfileService adminProfileService;
 
-    @Test
-    void updateProfileStatus_shouldReturn204_whenStatusIsUpdated() throws Exception {
+        @Test
+        void updateProfileStatus_shouldReturn204_whenStatusIsUpdated() throws Exception {
 
-        Long profileId = 1L;
+                Long profileId = 1L;
 
-        doNothing().when(adminProfileService).updateProfileStatus(eq(profileId), any(UpdateProfileStatusRequest.class));
-        mockMvc.perform(patch("/api/admin/profiles/{id}/status", profileId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                            "status": "ACTIVE"
-                        }
-                        """))
-                .andExpect(status().isNoContent());
+                doNothing().when(adminProfileService).updateProfileStatus(eq(profileId),
+                                any(UpdateProfileStatusRequest.class));
+                mockMvc.perform(patch("/api/admin/profiles/{id}/status", profileId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                    "status": "ACTIVE"
+                                                }
+                                                """))
+                                .andExpect(status().isNoContent());
 
-        verify(adminProfileService).updateProfileStatus(eq(profileId), any(UpdateProfileStatusRequest.class));
-    }
+                verify(adminProfileService).updateProfileStatus(eq(profileId), any(UpdateProfileStatusRequest.class));
+        }
 
-    @Test
-    void updateProfileStatus_shouldReturn404_whenProfileNotFound()
-            throws Exception {
+        @Test
+        void updateProfileStatus_shouldReturn404_whenProfileNotFound()
+                        throws Exception {
 
-        Long profileId = 99L;
+                Long profileId = 99L;
 
-        doThrow(new ResourceNotFoundException("Profile not found"))
-                .when(adminProfileService)
-                .updateProfileStatus(eq(profileId), any(UpdateProfileStatusRequest.class));
+                doThrow(new ResourceNotFoundException("Profile not found"))
+                                .when(adminProfileService)
+                                .updateProfileStatus(eq(profileId), any(UpdateProfileStatusRequest.class));
 
-        mockMvc.perform(patch("/api/admin/profiles/{id}/status", profileId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                            "status": "ACTIVE"
-                        }
-                        """))
-                .andExpect(status().isNotFound());
-        // .andExpect(jsonPath("$.status").value(404))
-        // .andExpect(jsonPath("$.detail").value("Profile not found"));
-    }
+                mockMvc.perform(patch("/api/admin/profiles/{id}/status", profileId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                    "status": "ACTIVE"
+                                                }
+                                                """))
+                                .andExpect(status().isNotFound());
+                // .andExpect(jsonPath("$.status").value(404))
+                // .andExpect(jsonPath("$.detail").value("Profile not found"));
+        }
 
-    @Test
-    void updateProfileStatus_shouldReturn409_whenTransitionIsInvalid()
-            throws Exception {
+        @Test
+        void updateProfileStatus_shouldReturn409_whenTransitionIsInvalid()
+                        throws Exception {
 
-        Long profileId = 1L;
+                Long profileId = 1L;
 
-        doThrow(new InvalidStatusExcetion("Invalid status transition"))
-                .when(adminProfileService)
-                .updateProfileStatus(eq(profileId), any(UpdateProfileStatusRequest.class));
+                doThrow(new InvalidStatusExcetion("Invalid status transition"))
+                                .when(adminProfileService)
+                                .updateProfileStatus(eq(profileId), any(UpdateProfileStatusRequest.class));
 
-        mockMvc.perform(patch("/api/admin/profiles/{id}/status", profileId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                            "status": "ACTIVE"
-                        }
-                        """)).andExpect(status().isBadRequest());
-        // .andExpect(status().isConflict());
-        // .andExpect(jsonPath("$.status").value(409));
-    }
+                mockMvc.perform(patch("/api/admin/profiles/{id}/status", profileId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                    "status": "ACTIVE"
+                                                }
+                                                """)).andExpect(status().isBadRequest());
+                // .andExpect(status().isConflict());
+                // .andExpect(jsonPath("$.status").value(409));
+        }
 
-    @Test
-    void updateProfileStatus_shouldReturn400_whenStatusIsNull()
-            throws Exception {
+        @Test
+        void updateProfileStatus_shouldReturn400_whenStatusIsNull()
+                        throws Exception {
 
-        mockMvc.perform(patch("/api/admin/profiles/{id}/status", 1L)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                            "status": null
-                        }
-                        """))
-                .andExpect(status().isBadRequest());
+                mockMvc.perform(patch("/api/admin/profiles/{id}/status", 1L)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                    "status": null
+                                                }
+                                                """))
+                                .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(adminProfileService);
-    }
+                verifyNoInteractions(adminProfileService);
+        }
 }
