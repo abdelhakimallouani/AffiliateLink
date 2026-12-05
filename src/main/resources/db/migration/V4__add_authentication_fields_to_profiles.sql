@@ -1,27 +1,27 @@
--- 1. Add authentication columns
+-- V5__add_auth_columns.sql
 ALTER TABLE profile_profiles
-    ADD COLUMN password_hash VARCHAR(255),
-    ADD COLUMN role VARCHAR(20),
-    ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0;
+    ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS role VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
 
--- 2. Assign roles to existing publishers
-UPDATE profile_profiles p
-SET role = 'PUBLISHER'
-WHERE EXISTS (
-    SELECT 1
-    FROM profile_publishers pub
-    WHERE pub.profile_id = p.id
-);
+UPDATE profile_profiles p SET role = 'PUBLISHER'
+WHERE role IS NULL
+  AND EXISTS (SELECT 1 FROM profile_publishers WHERE profile_id = p.id);
 
--- 3. Assign roles to existing advertisers
-UPDATE profile_profiles p
-SET role = 'ADVERTISER'
-WHERE EXISTS (
-    SELECT 1
-    FROM profile_advertisers adv
-    WHERE adv.profile_id = p.id
-);
+UPDATE profile_profiles p SET role = 'ADVERTISER'
+WHERE role IS NULL
+  AND EXISTS (SELECT 1 FROM profile_advertisers WHERE profile_id = p.id);
 
--- 4. Enforce role constraint after backfilling
+-- Old rows without a password cannot log in: remove them in dev
+DELETE FROM profile_profiles WHERE role IS NULL OR password_hash IS NULL;
+
 ALTER TABLE profile_profiles
-    ALTER COLUMN role SET NOT NULL;
+    ALTER COLUMN role SET NOT NULL,
+    ALTER COLUMN password_hash SET NOT NULL;
+
+CREATE TABLE IF NOT EXISTS profile_admins (
+    profile_id BIGINT PRIMARY KEY,
+    CONSTRAINT fk_profile_admin
+        FOREIGN KEY (profile_id) REFERENCES profile_profiles(id)
+        ON DELETE CASCADE
+);

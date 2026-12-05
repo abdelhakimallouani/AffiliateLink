@@ -64,4 +64,23 @@ public class PublisherServiceImpl implements PublisherService {
                 pub.getLastName(), pub.getNiche(), pub.getBio(), pub.getCountry());
     }
 
+    @Override
+    @Transactional
+    public PublisherResponse registerPublisher(CreatePublisherRequest req, String passwordHash) {
+
+        String email = req.email().trim().toLowerCase();
+
+        if (profileRepository.existsByEmailIgnoreCase(email)) {
+            throw new EmailAlreadyUsedException(email);
+        }
+
+        Publisher publisher = new Publisher(email, passwordHash, req.firstName().trim(), req.lastName().trim(),
+                req.niche(), req.bio().trim(), req.country().trim());
+
+        Publisher saved = publisherRepository.save(publisher);
+
+        return new PublisherResponse(saved.getId(), saved.getEmail(), saved.getStatus(), saved.getFirstName(),
+                saved.getLastName(), saved.getNiche(), saved.getBio(), saved.getCountry());
+    }
+
 }
