@@ -1,6 +1,7 @@
 package ma.youcode.affiliatelink.profile.entity;
 
 import ma.youcode.affiliatelink.profile.enums.Niche;
+import ma.youcode.affiliatelink.profile.enums.Role;
 import jakarta.persistence.*;
 
 @Entity
@@ -30,6 +31,24 @@ public class Publisher extends Profile {
     public Publisher(String email, String firstName, String lastName, Niche niche, String bio, String country) {
 
         super(email);
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.niche = niche;
+        this.bio = bio;
+        this.country = country;
+    }
+
+    public Publisher(
+            String email,
+            String passwordHash,
+            String firstName,
+            String lastName,
+            Niche niche,
+            String bio,
+            String country) {
+
+        super(email, passwordHash, Role.PUBLISHER);
+
         this.firstName = firstName;
         this.lastName = lastName;
         this.niche = niche;
