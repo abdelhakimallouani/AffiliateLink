@@ -25,12 +25,12 @@ public class AdvertiserController {
         this.advertiserService = advertiserService;
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public AdvertiserResponse addAdvertiser(@Valid @RequestBody CreateAdvertiserRequest req) {
-        AdvertiserResponse advResponse = advertiserService.createAdvertiser(req);
-        return advResponse;
-    }
+    // @PostMapping
+    // @ResponseStatus(HttpStatus.CREATED)
+    // public AdvertiserResponse addAdvertiser(@Valid @RequestBody CreateAdvertiserRequest req) {
+    //     AdvertiserResponse advResponse = advertiserService.createAdvertiser(req);
+    //     return advResponse;
+    // }
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
