@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
+import ma.youcode.affiliatelink.profile.enums.Role;
 
 @Entity
 @Table(name = "profile_advertisers")
@@ -25,6 +26,20 @@ public class Advertiser extends Profile {
     public Advertiser(String email, String companyName,
             String sector, String website) {
         super(email);
+        this.companyName = companyName;
+        this.sector = sector;
+        this.website = website;
+    }
+
+    public Advertiser(
+            String email,
+            String passwordHash,
+            String companyName,
+            String sector,
+            String website) {
+
+        super(email, passwordHash, Role.ADVERTISER);
+
         this.companyName = companyName;
         this.sector = sector;
         this.website = website;

@@ -25,11 +25,11 @@ public class PublisherController {
         this.publisherService = publisherService;
     }
 
-    @PostMapping
-    public ResponseEntity<PublisherResponse> createPub(@Valid @RequestBody CreatePublisherRequest req) {
-        PublisherResponse publisher = publisherService.createPublisher(req);
-        return ResponseEntity.status(HttpStatus.CREATED).body(publisher);
-    }
+    // @PostMapping
+    // public ResponseEntity<PublisherResponse> createPub(@Valid @RequestBody CreatePublisherRequest req) {
+    //     PublisherResponse publisher = publisherService.createPublisher(req);
+    //     return ResponseEntity.status(HttpStatus.CREATED).body(publisher);
+    // }
     
     @GetMapping
     public ResponseEntity<List<PublisherResponse>> showPublishers(){

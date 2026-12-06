@@ -66,4 +66,23 @@ public class AdvertiserServiceImpl implements AdvertiserService {
                 advResponse.getCompanyName(), advResponse.getSector(), advResponse.getWebsite());
     }
 
+    @Override
+    @Transactional
+    public AdvertiserResponse registerAdvertiser(CreateAdvertiserRequest req, String passwordHash) {
+
+        String email = req.email().trim().toLowerCase();
+
+        if (profileRepository.existsByEmailIgnoreCase(email)) {
+            throw new EmailAlreadyUsedException(email);
+        }
+
+        Advertiser advertiser = new Advertiser(email, passwordHash, req.companyName().trim(), req.sector().trim(),
+                req.website().trim());
+
+        Advertiser saved = advertiserRepository.save(advertiser);
+
+        return new AdvertiserResponse(saved.getId(), saved.getEmail(), saved.getStatus(), saved.getCompanyName(),
+                saved.getSector(), saved.getWebsite());
+    }
+
 }
