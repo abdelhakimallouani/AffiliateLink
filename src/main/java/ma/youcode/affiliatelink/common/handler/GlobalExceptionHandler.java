@@ -1,0 +1,154 @@
+package ma.youcode.affiliatelink.common.handler;
+
+import jakarta.validation.ConstraintViolationException;
+import ma.youcode.affiliatelink.common.exception.AccountNotActiveException;
+import ma.youcode.affiliatelink.common.exception.BusinessException;
+import ma.youcode.affiliatelink.common.exception.InvalidCredentialsException;
+import ma.youcode.affiliatelink.common.exception.InvalidTokenException;
+import ma.youcode.affiliatelink.common.exception.ResourceNotFoundException;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+
+import java.net.URI;
+import java.time.OffsetDateTime;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private ProblemDetail buildProblem(
+            HttpStatus status,
+            String title,
+            String detail,
+            WebRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+
+        problem.setTitle(title);
+        problem.setInstance(URI.create(
+                request.getDescription(false).replace("uri=", "")));
+        problem.setProperty("timestamp", OffsetDateTime.now());
+
+        return problem;
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleNotFound(
+            ResourceNotFoundException ex,
+            WebRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(buildProblem(
+                        HttpStatus.NOT_FOUND,
+                        "Resource Not Found",
+                        ex.getMessage(),
+                        request));
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidCredentials(
+            InvalidCredentialsException ex,
+            WebRequest request) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(buildProblem(
+                        HttpStatus.UNAUTHORIZED,
+                        "Unauthorized",
+                        ex.getMessage(),
+                        request));
+    }
+
+    @ExceptionHandler(AccountNotActiveException.class)
+    public ResponseEntity<ProblemDetail> handleAccountNotActive(
+            AccountNotActiveException ex,
+            WebRequest request) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(buildProblem(
+                        HttpStatus.FORBIDDEN,
+                        "Account Not Active",
+                        ex.getMessage(),
+                        request));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ProblemDetail> handleValidation(
+            MethodArgumentNotValidException ex,
+            WebRequest request) {
+        String detail = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .findFirst()
+                .orElse("Validation failed");
+
+        return ResponseEntity.badRequest()
+                .body(buildProblem(
+                        HttpStatus.BAD_REQUEST,
+                        "Validation Error",
+                        detail,
+                        request));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidBody(
+            HttpMessageNotReadableException ex,
+            WebRequest request) {
+        return ResponseEntity.badRequest()
+                .body(buildProblem(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid Request Body",
+                        "The request body is missing or has an invalid format.",
+                        request));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ProblemDetail> handleConstraintViolation(
+            ConstraintViolationException ex,
+            WebRequest request) {
+        return ResponseEntity.badRequest()
+                .body(buildProblem(
+                        HttpStatus.BAD_REQUEST,
+                        "Constraint Violation",
+                        ex.getMessage(),
+                        request));
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ProblemDetail> handleBusiness(
+            BusinessException ex,
+            WebRequest request) {
+        return ResponseEntity.badRequest()
+                .body(buildProblem(
+                        HttpStatus.BAD_REQUEST,
+                        "Business Error",
+                        ex.getMessage(),
+                        request));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> handleGeneral(
+            Exception ex,
+            WebRequest request) {
+        return ResponseEntity.internalServerError()
+                .body(buildProblem(
+                        HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Internal Server Error",
+                        "An unexpected error occurred.",
+                        request));
+    }
+
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidToken(
+            InvalidTokenException ex,
+            WebRequest request) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(buildProblem(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid Token",
+                        ex.getMessage(),
+                        request));
+    }
+}
