@@ -1,4 +1,4 @@
-package ma.youcode.affiliatelink.security.service;
+package ma.youcode.affiliatelink.security.service.impl;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -10,6 +10,7 @@ import ma.youcode.affiliatelink.profile.dto.AdvertiserResponse;
 import ma.youcode.affiliatelink.profile.dto.PublisherResponse;
 import ma.youcode.affiliatelink.security.dto.request.RegisterAdvertiserRequest;
 import ma.youcode.affiliatelink.security.dto.request.RegisterPublisherRequest;
+import ma.youcode.affiliatelink.security.service.AuthService;
 
 @Service
 public class AuthServiceImpl implements AuthService {

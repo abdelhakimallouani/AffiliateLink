@@ -1,47 +1,70 @@
-// package ma.youcode.affiliatelink.profile.config;
+package ma.youcode.affiliatelink.profile.config;
 
-// import org.springframework.beans.factory.annotation.Value;
-// import org.springframework.boot.CommandLineRunner;
-// import org.springframework.security.crypto.password.PasswordEncoder;
-// import org.springframework.stereotype.Component;
-// import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
 
-// import ma.youcode.affiliatelink.profile.entity.Admin;
-// import ma.youcode.affiliatelink.profile.repository.AdminRepository;
+import lombok.RequiredArgsConstructor;
+import ma.youcode.affiliatelink.profile.entity.Admin;
+import ma.youcode.affiliatelink.profile.entity.Profile;
+import ma.youcode.affiliatelink.profile.enums.ProfileStatus;
+import ma.youcode.affiliatelink.profile.repository.ProfileRepository;
 
-// @Component
-// public class AdminInitializer implements CommandLineRunner {
+@Component
+@RequiredArgsConstructor
+public class AdminInitializer implements CommandLineRunner {
 
-//     private final AdminRepository adminRepository;
-//     private final PasswordEncoder passwordEncoder;
+    private final ProfileRepository profileRepository;
+    private final PasswordEncoder passwordEncoder;
 
-//     @Value("${app.admin.email}")
-//     private String adminEmail;
+    @Value("${ADMIN_EMAIL}")
+    private String adminEmail;
 
-//     @Value("${app.admin.password}")
-//     private String adminPassword;
+    @Value("${ADMIN_PASSWORD}")
+    private String adminPassword;
 
-//     public AdminInitializer(AdminRepository adminRepository, PasswordEncoder passwordEncoder) {
-//         this.adminRepository = adminRepository;
-//         this.passwordEncoder = passwordEncoder;
-//     }
+    @Override
+    public void run(String... args) {
 
-//     @Override
-//     @Transactional
-//     public void run(String... args) {
+        Profile profile = profileRepository
+                .findByEmailIgnoreCase(adminEmail.trim())
+                .orElse(null);
 
-//         // Vérifier si un Admin existe déjà
-//         if (adminRepository.findByEmail(adminEmail).isPresent()) {
-//             return;
-//         }
+        // Admin does not exist: create it
+        if (profile == null) {
 
-//         // Encoder le mot de passe
-//         String encodedPassword = passwordEncoder.encode(adminPassword);
+            Admin admin = new Admin(
+                    adminEmail.trim(),
+                    passwordEncoder.encode(adminPassword));
 
-//         // Créer le compte Admin
-//         Admin admin = new Admin(adminEmail, encodedPassword);
+            admin.setStatus(ProfileStatus.ACTIVE);
+            profileRepository.save(admin);
 
-//         // Enregistrer dans PostgreSQL
-//         adminRepository.save(admin);
-//     }
-// }
+            System.out.println("Admin account created.");
+            return;
+        }
+
+        if (profile instanceof Admin admin) {
+
+            admin.setStatus(ProfileStatus.ACTIVE);
+
+            if (!passwordEncoder.matches(
+                    adminPassword,
+                    admin.getPasswordHash())) {
+
+                admin.setPasswordHash(
+                        passwordEncoder.encode(adminPassword));
+
+                System.out.println("Admin password updated.");
+            } else {
+                System.out.println("Admin password is correct.");
+            }
+
+            profileRepository.save(admin);
+            return;
+        }
+
+        throw new IllegalStateException("The configured admin email belongs to another profile type.");
+    }
+}
