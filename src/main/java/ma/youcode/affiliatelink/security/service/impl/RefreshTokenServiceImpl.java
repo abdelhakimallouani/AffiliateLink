@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.common.exception.InvalidTokenException;
 import ma.youcode.affiliatelink.profile.entity.Profile;
 import ma.youcode.affiliatelink.profile.enums.ProfileStatus;
+import ma.youcode.affiliatelink.security.dto.response.RefreshTokenResponse;
 import ma.youcode.affiliatelink.security.entity.RefreshToken;
 import ma.youcode.affiliatelink.security.repository.RefreshTokenRepository;
 import ma.youcode.affiliatelink.security.service.JwtService;
@@ -48,7 +49,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
     @Override
     @Transactional
-    public String refreshAccessToken(String rawToken) {
+    public RefreshTokenResponse refreshAccessToken(String rawToken) {
 
         if (rawToken == null || rawToken.isBlank()) {
             throw new InvalidTokenException("Refresh token is required.");
@@ -86,8 +87,13 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         UserDetails userDetails = userDetailsService.loadUserByUsername(profile.getEmail());
 
         String newAccessToken = jwtService.generateAccessToken(userDetails);
-        
-        return newAccessToken + "|" + newRefreshToken;
+
+        return new RefreshTokenResponse(
+                newAccessToken,
+                newRefreshToken,
+                "Bearer",
+                900,
+                refreshTokenExpiration / 1000);
     }
 
     @Override
