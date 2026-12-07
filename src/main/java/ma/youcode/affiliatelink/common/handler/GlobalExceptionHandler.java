@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.net.URI;
 import java.time.OffsetDateTime;
@@ -89,5 +90,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleInvalidToken(InvalidTokenException ex, WebRequest request) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(buildProblem(HttpStatus.UNAUTHORIZED, "Invalid Token", ex.getMessage(), request));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex, WebRequest request) {
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(buildProblem(HttpStatus.FORBIDDEN, "Access Denied",
+                "You do not have permission to access this resource.", request));
     }
 }
