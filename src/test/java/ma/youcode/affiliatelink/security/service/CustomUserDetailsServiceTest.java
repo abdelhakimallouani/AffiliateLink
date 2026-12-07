@@ -2,6 +2,8 @@
 package ma.youcode.affiliatelink.security.service;
 
 import ma.youcode.affiliatelink.profile.entity.Profile;
+import ma.youcode.affiliatelink.profile.enums.ProfileStatus;
+import ma.youcode.affiliatelink.profile.enums.Role;
 import ma.youcode.affiliatelink.profile.repository.ProfileRepository;
 import ma.youcode.affiliatelink.security.service.impl.CustomUserDetailsService;
 
@@ -36,19 +38,30 @@ class CustomUserDetailsServiceTest {
         when(profile.getEmail())
                 .thenReturn("publisher@gmail.com");
 
-        when(profileRepository.findByEmail(anyString()))
+        when(profile.getPasswordHash())
+                .thenReturn("$2a$10$encodedPassword");
+
+        when(profile.getRole())
+                .thenReturn(Role.PUBLISHER);
+
+        when(profile.getStatus())
+                .thenReturn(ProfileStatus.ACTIVE);
+
+        when(profileRepository.findByEmailIgnoreCase("publisher@gmail.com"))
                 .thenReturn(Optional.of(profile));
 
         // Act
-        UserDetails result =
-                service.loadUserByUsername("publisher@gmail.com");
+        UserDetails result = service.loadUserByUsername("publisher@gmail.com");
 
         // Assert
         assertNotNull(result);
         assertEquals("publisher@gmail.com", result.getUsername());
+        assertEquals("$2a$10$encodedPassword", result.getPassword());
+        assertTrue(result.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_PUBLISHER")));
 
         verify(profileRepository)
-                .findByEmail("publisher@gmail.com");
+                .findByEmailIgnoreCase("publisher@gmail.com");
     }
 
 
