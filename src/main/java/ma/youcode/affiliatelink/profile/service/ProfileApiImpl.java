@@ -1,10 +1,14 @@
 package ma.youcode.affiliatelink.profile.service;
 
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.profile.api.AdvertiserAvailability;
 import ma.youcode.affiliatelink.profile.api.ProfileApi;
+import ma.youcode.affiliatelink.profile.api.PublisherAccess;
 import ma.youcode.affiliatelink.profile.dto.AdvertiserResponse;
 import ma.youcode.affiliatelink.profile.dto.PublisherResponse;
 import ma.youcode.affiliatelink.profile.entity.Profile;
@@ -14,8 +18,10 @@ import ma.youcode.affiliatelink.profile.dto.ProfileStatusResponseDTO;
 import ma.youcode.affiliatelink.profile.enums.ProfileStatus;
 import ma.youcode.affiliatelink.profile.repository.AdvertiserRepository;
 import ma.youcode.affiliatelink.profile.repository.ProfileRepository;
+import ma.youcode.affiliatelink.profile.repository.PublisherRepository;
 
 @Service
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ProfileApiImpl implements ProfileApi {
 
@@ -23,15 +29,7 @@ public class ProfileApiImpl implements ProfileApi {
     private final PublisherService publisherService;
     private final AdvertiserService advertiserService;
     private final ProfileRepository profileRepository;
-
-    public ProfileApiImpl(AdvertiserRepository advertiserRepository, PublisherService publisherService,
-            AdvertiserService advertiserService, ProfileRepository profileRepository) {
-
-        this.advertiserRepository = advertiserRepository;
-        this.publisherService = publisherService;
-        this.advertiserService = advertiserService;
-        this.profileRepository = profileRepository;
-    }
+    private final PublisherRepository publisherRepository;
 
     @Override
     public AdvertiserAvailability getAdvertiserAvailability(Long advertiserId) {
@@ -65,5 +63,13 @@ public class ProfileApiImpl implements ProfileApi {
                 .email(profile.getEmail())
                 .status(profile.getStatus())
                 .build();
+    }
+
+    @Override
+    public Optional<PublisherAccess> findPublisherByEmail(String email) {
+        return profileRepository.findByEmail(email)
+                .map(publisher -> new PublisherAccess(
+                        publisher.getId(),
+                        publisher.getStatus() == ProfileStatus.ACTIVE));
     }
 }
