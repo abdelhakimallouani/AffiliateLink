@@ -1,6 +1,9 @@
 package ma.youcode.affiliatelink.security.config;
 
 import lombok.RequiredArgsConstructor;
+import ma.youcode.affiliatelink.security.error.RestAccessDeniedHandler;
+import ma.youcode.affiliatelink.security.error.RestAuthenticationEntryPoint;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,6 +25,8 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
+    private final RestAuthenticationEntryPoint authenticationEntryPoint;
+    private final RestAccessDeniedHandler accessDeniedHandler;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -60,8 +65,17 @@ public class SecurityConfig {
                         // All other endpoints
                         .anyRequest().authenticated())
 
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(
-                        jwtAuthenticationConverter)))
+                // .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
+                // jwt.jwtAuthenticationConverter(
+                // jwtAuthenticationConverter)))
+
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(jwtAuthenticationConverter)))
 
                 .build();
     }
