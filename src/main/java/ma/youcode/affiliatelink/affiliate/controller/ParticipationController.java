@@ -26,4 +26,10 @@ public class ParticipationController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @GetMapping("/participations/me")
+    @PreAuthorize("hasRole('PUBLISHER')")
+    public ResponseEntity<List<ParticipationResponse>> getMyParticipations(Authentication authentication) {
+        return ResponseEntity.ok(participationService.getMyParticipations(authentication.getName()));
+    }
 }

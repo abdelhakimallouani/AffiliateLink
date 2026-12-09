@@ -63,6 +63,19 @@ public class ParticipationServiceImpl implements ParticipationService {
         return participationMapper.toResponse(saved);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<ParticipationResponse> getMyParticipations(String email) {
+
+        PublisherAccess publisher = getActivePublisher(email);
+
+        return participationRepository
+                .findAllByPublisherId(publisher.publisherId())
+                .stream()
+                .map(participationMapper::toResponse)
+                .toList();
+    }
+
     private PublisherAccess getActivePublisher(String email) {
 
         PublisherAccess publisher = profileApi.findPublisherByEmail(email)

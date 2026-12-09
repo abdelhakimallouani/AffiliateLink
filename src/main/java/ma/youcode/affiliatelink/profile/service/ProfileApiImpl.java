@@ -12,6 +12,7 @@ import ma.youcode.affiliatelink.profile.api.PublisherAccess;
 import ma.youcode.affiliatelink.profile.dto.AdvertiserResponse;
 import ma.youcode.affiliatelink.profile.dto.PublisherResponse;
 import ma.youcode.affiliatelink.profile.entity.Profile;
+import ma.youcode.affiliatelink.profile.entity.Publisher;
 import ma.youcode.affiliatelink.profile.dto.CreateAdvertiserRequest;
 import ma.youcode.affiliatelink.profile.dto.CreatePublisherRequest;
 import ma.youcode.affiliatelink.profile.dto.ProfileStatusResponseDTO;
@@ -68,6 +69,8 @@ public class ProfileApiImpl implements ProfileApi {
     @Override
     public Optional<PublisherAccess> findPublisherByEmail(String email) {
         return profileRepository.findByEmail(email)
+                .filter(Publisher.class::isInstance)
+                .map(Publisher.class::cast)
                 .map(publisher -> new PublisherAccess(
                         publisher.getId(),
                         publisher.getStatus() == ProfileStatus.ACTIVE));
