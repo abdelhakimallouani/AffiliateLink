@@ -2,6 +2,7 @@ package ma.youcode.affiliatelink.common.handler;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import ma.youcode.affiliatelink.affiliate.exception.AffiliateLinkNotFoundException;
 import ma.youcode.affiliatelink.affiliate.exception.CampaignNotAvailableException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationAlreadyExistsException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationNotFoundException;
@@ -124,7 +125,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ParticipationNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleParticipationNotFound(ParticipationNotFoundException ex, WebRequest request) {
+    public ResponseEntity<ProblemDetail> handleParticipationNotFound(ParticipationNotFoundException ex,
+            WebRequest request) {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(buildProblem(HttpStatus.NOT_FOUND, "Participation Not Found", ex.getMessage(), request));
@@ -140,7 +142,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(PublisherNotActiveException.class)
     public ResponseEntity<ProblemDetail> handlePublisherNotActive(
-            PublisherNotActiveException ex, WebRequest request ) {
+            PublisherNotActiveException ex, WebRequest request) {
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(buildProblem(HttpStatus.FORBIDDEN, "Publisher Not Active", ex.getMessage(), request));
@@ -152,6 +154,14 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(buildProblem(HttpStatus.CONFLICT, "Participation Already Exists", ex.getMessage(), request));
+    }
+
+    @ExceptionHandler(AffiliateLinkNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleAffiliateLinkNotFound(
+            AffiliateLinkNotFoundException ex, WebRequest request) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(buildProblem(HttpStatus.NOT_FOUND, "Affiliate Link Not Found", ex.getMessage(), request));
     }
 
 }

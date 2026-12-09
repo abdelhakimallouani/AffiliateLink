@@ -5,6 +5,9 @@ jwt:
 refresh-token:
   expiration: 604800000 # 7 jours
 
+affiliate:
+  tracking:
+    ip-hash-secret: ${AFFILIATE_IP_HASH_SECRET}
 # jwt:
 #   secret: "AffiliateLinkSecretKeyForDevelopmentOnly2026Secure"
 #   expiration: 900000
