@@ -32,4 +32,19 @@ public class ParticipationController {
     public ResponseEntity<List<ParticipationResponse>> getMyParticipations(Authentication authentication) {
         return ResponseEntity.ok(participationService.getMyParticipations(authentication.getName()));
     }
+
+    @GetMapping("/participations/{id}")
+    @PreAuthorize("hasRole('PUBLISHER')")
+    public ResponseEntity<ParticipationResponse> getParticipation(@PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(participationService.getParticipation(id, authentication.getName()));
+    }
+
+    @DeleteMapping("/participations/{id}")
+    @PreAuthorize("hasRole('PUBLISHER')")
+    public ResponseEntity<Void> deactivateParticipation(@PathVariable Long id, Authentication authentication) {
+        participationService.deactivateParticipation(id, authentication.getName());
+
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -10,7 +10,7 @@ public interface ParticipationService {
 
     List<ParticipationResponse> getMyParticipations(String email);
 
-    // ParticipationResponse getParticipation(Long id, String email);
+    ParticipationResponse getParticipation(Long id, String email);
 
-    // void deactivateParticipation(Long id, String email);
+    void deactivateParticipation(Long id, String email);
 }

@@ -76,6 +76,33 @@ public class ParticipationServiceImpl implements ParticipationService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public ParticipationResponse getParticipation(Long id, String email) {
+
+        PublisherAccess publisher = getActivePublisher(email);
+
+        Participation participation = participationRepository
+                .findByIdAndPublisherId(id, publisher.publisherId())
+                .orElseThrow(() -> new ParticipationNotFoundException("Participation introuvable."));
+
+        return participationMapper.toResponse(participation);
+    }
+
+    @Override
+    public void deactivateParticipation(Long id, String email) {
+
+        PublisherAccess publisher = getActivePublisher(email);
+
+        Participation participation = participationRepository
+                .findByIdAndPublisherId(id, publisher.publisherId())
+                .orElseThrow(() -> new ParticipationNotFoundException("Participation introuvable."));
+
+        participation.deactivate();
+
+        participationRepository.save(participation);
+    }
+
     private PublisherAccess getActivePublisher(String email) {
 
         PublisherAccess publisher = profileApi.findPublisherByEmail(email)
