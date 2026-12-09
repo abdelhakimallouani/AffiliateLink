@@ -1,5 +1,6 @@
 package ma.youcode.affiliatelink.common.handler;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import ma.youcode.affiliatelink.common.exception.AccountNotActiveException;
 import ma.youcode.affiliatelink.common.exception.BusinessException;
@@ -16,10 +17,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
 import java.time.OffsetDateTime;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -80,11 +83,11 @@ public class GlobalExceptionHandler {
                 .body(buildProblem(HttpStatus.BAD_REQUEST, "Business Error", ex.getMessage(), request));
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ProblemDetail> handleGeneral(Exception ex, WebRequest request) {
-        return ResponseEntity.internalServerError().body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR,
-                "Internal Server Error", "An unexpected error occurred.", request));
-    }
+    // @ExceptionHandler(Exception.class)
+    // public ResponseEntity<ProblemDetail> handleGeneral(Exception ex, WebRequest request) {
+    //     return ResponseEntity.internalServerError().body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR,
+    //             "Internal Server Error", "An unexpected error occurred.", request));
+    // }
 
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ProblemDetail> handleInvalidToken(InvalidTokenException ex, WebRequest request) {
@@ -97,5 +100,20 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(buildProblem(HttpStatus.FORBIDDEN, "Access Denied",
                 "You do not have permission to access this resource.", request));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> handleUnexpectedException(
+            Exception ex,
+            HttpServletRequest request) {
+
+        log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        problem.setTitle("Internal Server Error");
+        problem.setDetail("An unexpected error occurred.");
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
     }
 }

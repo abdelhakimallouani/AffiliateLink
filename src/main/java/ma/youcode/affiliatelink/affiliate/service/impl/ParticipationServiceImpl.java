@@ -1,5 +1,93 @@
 package ma.youcode.affiliatelink.affiliate.service.impl;
 
-public class ParticipationServiceImpl {
-    
+import lombok.RequiredArgsConstructor;
+import ma.youcode.affiliatelink.affiliate.dto.response.ParticipationResponse;
+import ma.youcode.affiliatelink.affiliate.entity.Participation;
+import ma.youcode.affiliatelink.affiliate.exception.*;
+import ma.youcode.affiliatelink.affiliate.mapper.ParticipationMapper;
+import ma.youcode.affiliatelink.affiliate.repository.ParticipationRepository;
+import ma.youcode.affiliatelink.affiliate.service.ParticipationService;
+import ma.youcode.affiliatelink.offer.api.OfferApi;
+import ma.youcode.affiliatelink.profile.api.ProfileApi;
+import ma.youcode.affiliatelink.profile.api.PublisherAccess;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class ParticipationServiceImpl implements ParticipationService {
+
+    private final ParticipationRepository participationRepository;
+    private final ProfileApi profileApi;
+    private final OfferApi offerApi;
+    private final ParticipationMapper participationMapper;
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    @Override
+    public ParticipationResponse joinCampaign(Long campaignId, String email) {
+
+        // 1. Vérifier le publisher connecté
+        PublisherAccess publisher = profileApi.findPublisherByEmail(email)
+                .orElseThrow(PublisherNotActiveException::new);
+
+        if (!publisher.active()) {
+            throw new PublisherNotActiveException();
+        }
+
+        // 2. Vérifier la campagne
+        var campaign = offerApi.getCampaignAvailability(campaignId);
+
+        if (!campaign.exists() || !campaign.active()) {
+            throw new CampaignNotAvailableException();
+        }
+
+        // 3. Vérifier la participation existante
+        if (participationRepository.existsByPublisherIdAndCampaignId(publisher.publisherId(), campaignId)) {
+            throw new ParticipationAlreadyExistsException();
+        }
+
+        // 4. Générer le code d'affiliation
+        String linkCode = generateLinkCode();
+
+        // 5. Créer et sauvegarder
+        Participation participation = new Participation(publisher.publisherId(), campaignId, linkCode);
+
+        Participation saved = participationRepository.save(participation);
+
+        return participationMapper.toResponse(saved);
+    }
+
+    private PublisherAccess getActivePublisher(String email) {
+
+        PublisherAccess publisher = profileApi.findPublisherByEmail(email)
+                .orElseThrow(PublisherNotActiveException::new);
+
+        if (!publisher.active()) {
+            throw new PublisherNotActiveException();
+        }
+
+        return publisher;
+    }
+
+    private String generateLinkCode() {
+
+        byte[] bytes = new byte[12];
+
+        String code;
+
+        do {
+            RANDOM.nextBytes(bytes);
+            code = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+
+        } while (participationRepository
+                .existsByPublisherIdAndCampaignId(null, null) && code.isBlank());
+
+        return code;
+    }
 }

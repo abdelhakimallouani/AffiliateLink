@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "affiliate_participations")
 @Getter
-@NoArgsConstructor
 public class Participation {
 
     @Id
@@ -30,6 +29,13 @@ public class Participation {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    public Participation(Long publisherId, Long campaignId, String linkCode) {
+        this.publisherId = publisherId;
+        this.campaignId = campaignId;
+        this.linkCode = linkCode;
+        this.active = true;
+    }
 
     public void deactivate() {
         this.active = false;
