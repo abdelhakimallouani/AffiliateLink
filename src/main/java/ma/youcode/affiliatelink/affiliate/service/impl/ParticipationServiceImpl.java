@@ -32,30 +32,30 @@ public class ParticipationServiceImpl implements ParticipationService {
     @Override
     public ParticipationResponse joinCampaign(Long campaignId, String email) {
 
-        // 1. Vérifier le publisher connecté
+        // 1. Verifier le publisher connecte
         PublisherAccess publisher = profileApi.findPublisherByEmail(email)
-                .orElseThrow(PublisherNotActiveException::new);
+                .orElseThrow(() -> new PublisherNotActiveException("Le publisher n'est pas actif."));
 
         if (!publisher.active()) {
-            throw new PublisherNotActiveException();
+            throw new PublisherNotActiveException("Le publisher n'est pas actif.");
         }
 
-        // 2. Vérifier la campagne
+        // 2. Verifier la campagne
         var campaign = offerApi.getCampaignAvailability(campaignId);
 
         if (!campaign.exists() || !campaign.active()) {
-            throw new CampaignNotAvailableException();
+            throw new CampaignNotAvailableException("La campagne n'existe pas ou n'est pas active.");
         }
 
-        // 3. Vérifier la participation existante
+        // 3. Verifier la participation existante
         if (participationRepository.existsByPublisherIdAndCampaignId(publisher.publisherId(), campaignId)) {
-            throw new ParticipationAlreadyExistsException();
+            throw new ParticipationAlreadyExistsException("Le publisher participe dejà à cette campagne.");
         }
 
-        // 4. Générer le code d'affiliation
+        // 4. Generer le code d'affiliation
         String linkCode = generateLinkCode();
 
-        // 5. Créer et sauvegarder
+        // 5. Creer et sauvegarder
         Participation participation = new Participation(publisher.publisherId(), campaignId, linkCode);
 
         Participation saved = participationRepository.save(participation);
@@ -66,10 +66,10 @@ public class ParticipationServiceImpl implements ParticipationService {
     private PublisherAccess getActivePublisher(String email) {
 
         PublisherAccess publisher = profileApi.findPublisherByEmail(email)
-                .orElseThrow(PublisherNotActiveException::new);
+                .orElseThrow(() -> new PublisherNotActiveException("Le publisher n'est pas actif."));
 
         if (!publisher.active()) {
-            throw new PublisherNotActiveException();
+            throw new PublisherNotActiveException("Le publisher n'est pas actif.");
         }
 
         return publisher;

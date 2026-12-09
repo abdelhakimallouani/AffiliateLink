@@ -2,6 +2,10 @@ package ma.youcode.affiliatelink.common.handler;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import ma.youcode.affiliatelink.affiliate.exception.CampaignNotAvailableException;
+import ma.youcode.affiliatelink.affiliate.exception.ParticipationAlreadyExistsException;
+import ma.youcode.affiliatelink.affiliate.exception.ParticipationNotFoundException;
+import ma.youcode.affiliatelink.affiliate.exception.PublisherNotActiveException;
 import ma.youcode.affiliatelink.common.exception.AccountNotActiveException;
 import ma.youcode.affiliatelink.common.exception.BusinessException;
 import ma.youcode.affiliatelink.common.exception.InvalidCredentialsException;
@@ -84,9 +88,11 @@ public class GlobalExceptionHandler {
     }
 
     // @ExceptionHandler(Exception.class)
-    // public ResponseEntity<ProblemDetail> handleGeneral(Exception ex, WebRequest request) {
-    //     return ResponseEntity.internalServerError().body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR,
-    //             "Internal Server Error", "An unexpected error occurred.", request));
+    // public ResponseEntity<ProblemDetail> handleGeneral(Exception ex, WebRequest
+    // request) {
+    // return
+    // ResponseEntity.internalServerError().body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR,
+    // "Internal Server Error", "An unexpected error occurred.", request));
     // }
 
     @ExceptionHandler(InvalidTokenException.class)
@@ -116,4 +122,36 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
     }
+
+    @ExceptionHandler(ParticipationNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleParticipationNotFound(ParticipationNotFoundException ex, WebRequest request) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(buildProblem(HttpStatus.NOT_FOUND, "Participation Not Found", ex.getMessage(), request));
+    }
+
+    @ExceptionHandler(CampaignNotAvailableException.class)
+    public ResponseEntity<ProblemDetail> handleCampaignNotAvailable(
+            CampaignNotAvailableException ex, WebRequest request) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(buildProblem(HttpStatus.NOT_FOUND, "Campaign Not Available", ex.getMessage(), request));
+    }
+
+    @ExceptionHandler(PublisherNotActiveException.class)
+    public ResponseEntity<ProblemDetail> handlePublisherNotActive(
+            PublisherNotActiveException ex, WebRequest request ) {
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(buildProblem(HttpStatus.FORBIDDEN, "Publisher Not Active", ex.getMessage(), request));
+    }
+
+    @ExceptionHandler(ParticipationAlreadyExistsException.class)
+    public ResponseEntity<ProblemDetail> handleParticipationAlreadyExists(
+            ParticipationAlreadyExistsException ex, WebRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(buildProblem(HttpStatus.CONFLICT, "Participation Already Exists", ex.getMessage(), request));
+    }
+
 }
