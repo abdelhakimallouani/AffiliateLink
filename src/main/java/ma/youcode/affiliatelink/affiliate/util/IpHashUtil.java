@@ -23,7 +23,7 @@ public class IpHashUtil {
 
             SecretKeySpec key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
 
-            mac.init(key);
+            mac.init(key);  
 
             byte[] hash = mac.doFinal(ipAddress.getBytes(StandardCharsets.UTF_8));
 

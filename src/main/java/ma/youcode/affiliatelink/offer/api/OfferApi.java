@@ -7,5 +7,4 @@ public interface OfferApi {
     CampaignAvailability getCampaignAvailability(Long campaignId);
 
     Optional<CampaignTrackingInfo> getCampaignTrackingInfo(Long campaignId);
-
 }

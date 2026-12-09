@@ -15,4 +15,6 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
     Optional<Participation> findByIdAndPublisherId(Long id, Long publisherId);
 
     Optional<Participation> findByLinkCodeAndActiveTrue(String linkCode);
+
+    Optional<Participation> findByLinkCode(String linkCode);
 }
