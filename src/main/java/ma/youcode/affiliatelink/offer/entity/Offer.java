@@ -39,7 +39,7 @@ public class Offer {
     @Column(nullable = false)
     private String description;
 
-    @Column(nullable = false)
+    @Column(name = "landing_url", nullable = false, length = 500)
     private String targetUrl;
 
     @Enumerated(EnumType.STRING)
