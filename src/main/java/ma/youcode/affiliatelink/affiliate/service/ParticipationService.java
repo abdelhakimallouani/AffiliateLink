@@ -8,9 +8,9 @@ public interface ParticipationService {
 
     ParticipationResponse joinCampaign(Long campaignId, String email);
 
-    // List<ParticipationResponse> getMyParticipations(String email);
+    List<ParticipationResponse> getMyParticipations(String email);
 
-    // ParticipationResponse getParticipation(Long id, String email);
+    ParticipationResponse getParticipation(Long id, String email);
 
-    // void deactivateParticipation(Long id, String email);
+    void deactivateParticipation(Long id, String email);
 }

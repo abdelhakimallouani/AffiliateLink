@@ -1,0 +1,40 @@
+// package ma.youcode.affiliatelink.affiliate.controller;
+
+// import jakarta.validation.Valid;
+// import lombok.RequiredArgsConstructor;
+// import ma.youcode.affiliatelink.affiliate.dto.request.PostbackRequest;
+// import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResponse;
+// import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResult;
+// import ma.youcode.affiliatelink.affiliate.service.ConversionService;
+// import org.springframework.http.HttpStatus;
+// import org.springframework.http.ResponseEntity;
+// import org.springframework.security.core.annotation.AuthenticationPrincipal;
+// import org.springframework.security.oauth2.jwt.Jwt;
+// import org.springframework.web.bind.annotation.*;
+
+// @RestController
+// @RequestMapping("/api/postbacks")
+// @RequiredArgsConstructor
+// public class PostbackController {
+
+//     private final ConversionService conversionService;
+
+//     @PostMapping
+//     public ResponseEntity<PostbackResponse> declarePostback(@Valid @RequestBody PostbackRequest request,
+//             @AuthenticationPrincipal Jwt jwt) {
+
+//         Number profileIdClaim = jwt.getClaim("profileId");
+
+//         if (profileIdClaim == null) {
+//             throw new IllegalStateException("profileId claim is missing from JWT");
+//         }
+
+//         Long advertiserId = profileIdClaim.longValue();
+
+//         PostbackResult result = conversionService.declareConversion(advertiserId, request);
+
+//         HttpStatus status = result.duplicate() ? HttpStatus.OK : HttpStatus.CREATED;
+
+//         return ResponseEntity.status(status).body(result.response());
+//     }
+// }

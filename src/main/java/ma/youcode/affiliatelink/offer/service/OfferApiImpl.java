@@ -2,10 +2,15 @@ package ma.youcode.affiliatelink.offer.service;
 
 import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.offer.api.CampaignAvailability;
+import ma.youcode.affiliatelink.offer.api.CampaignPostbackInfo;
+import ma.youcode.affiliatelink.offer.api.CampaignTrackingInfo;
 import ma.youcode.affiliatelink.offer.api.OfferApi;
 import ma.youcode.affiliatelink.offer.entity.Campaign;
 import ma.youcode.affiliatelink.offer.enums.CampaignStatus;
 import ma.youcode.affiliatelink.offer.repository.CampaignRepository;
+
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,5 +28,25 @@ public class OfferApiImpl implements OfferApi {
                 .map(campaign -> new CampaignAvailability(campaign.getId(), true,
                         campaign.getStatus() == CampaignStatus.ACTIVE))
                 .orElseGet(() -> new CampaignAvailability(campaignId, false, false));
+    }
+
+    @Override
+    public Optional<CampaignTrackingInfo> getCampaignTrackingInfo(Long campaignId) {
+        return campaignRepository.findById(campaignId)
+                .map(campaign -> new CampaignTrackingInfo(
+                        campaign.getId(),
+                        campaign.getStatus() == CampaignStatus.ACTIVE,
+                        campaign.getOffer().getTargetUrl()));
+    }
+
+    @Override
+    public Optional<CampaignPostbackInfo> getCampaignPostbackInfo(
+            Long campaignId) {
+        return campaignRepository.findById(campaignId)
+                .map(campaign -> new CampaignPostbackInfo(
+                        campaign.getId(),
+                        campaign.getOffer().getAdvertiserId(), // à adapter à ton modèle
+                        campaign.getPayoutModel().name() // à adapter
+                ));
     }
 }

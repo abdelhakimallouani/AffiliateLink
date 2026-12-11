@@ -1,6 +1,7 @@
 package ma.youcode.affiliatelink.affiliate.entity;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -9,6 +10,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "affiliate_participations")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Participation {
 
     @Id
