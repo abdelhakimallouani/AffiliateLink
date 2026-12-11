@@ -49,6 +49,10 @@ public class SecurityConfig {
                                 "/api/publishers",
                                 "/api/advertisers")
                         .permitAll()
+                        
+                        .requestMatchers("/r/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/postbacks")
+                        .hasRole("ADVERTISER")
 
                         // Admin
                         .requestMatchers("/api/admins/**")
