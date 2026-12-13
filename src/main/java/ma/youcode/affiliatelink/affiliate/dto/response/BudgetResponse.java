@@ -1,5 +1,8 @@
 package ma.youcode.affiliatelink.affiliate.dto.response;
 
-public class BudgetResponse {
-    
+import java.math.BigDecimal;
+
+public record BudgetResponse(
+        Long campaignId,
+        BigDecimal remainingAmount) {
 }

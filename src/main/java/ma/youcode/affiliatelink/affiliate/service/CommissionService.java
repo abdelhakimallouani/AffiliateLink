@@ -1,5 +1,13 @@
 package ma.youcode.affiliatelink.affiliate.service;
 
+import ma.youcode.affiliatelink.affiliate.entity.Click;
+import ma.youcode.affiliatelink.affiliate.entity.Conversion;
+
+import java.math.BigDecimal;
+
 public interface CommissionService {
-    
+
+    boolean createForConversion(Conversion conversion, Long campaignId, BigDecimal amount);
+
+    boolean createForClick(Click click, Long campaignId, BigDecimal amount);
 }

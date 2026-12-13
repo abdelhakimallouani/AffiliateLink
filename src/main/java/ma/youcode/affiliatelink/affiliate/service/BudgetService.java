@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public interface BudgetService {
 
-    BigDecimal getRemainingBudget(Long campaignId);
+    BigDecimal getRemainingBudget(Long campaignId, Long advertiserId);
 
     boolean tryReserve(Long campaignId, BigDecimal amount);
 }

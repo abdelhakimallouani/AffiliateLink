@@ -10,6 +10,7 @@ import ma.youcode.affiliatelink.affiliate.enums.ConversionType;
 import ma.youcode.affiliatelink.affiliate.exception.IncompatibleConversionException;
 import ma.youcode.affiliatelink.affiliate.repository.ClickRepository;
 import ma.youcode.affiliatelink.affiliate.repository.ConversionRepository;
+import ma.youcode.affiliatelink.affiliate.service.CommissionService;
 import ma.youcode.affiliatelink.affiliate.service.ConversionService;
 import ma.youcode.affiliatelink.offer.api.CampaignPostbackInfo;
 import ma.youcode.affiliatelink.offer.api.OfferApi;
@@ -28,13 +29,17 @@ public class ConversionServiceImpl implements ConversionService {
 
     private final ClickRepository clickRepository;
     private final ConversionRepository conversionRepository;
+    private final CommissionService commissionService;
     private final OfferApi offerApi;
 
     @Override
     @Transactional
-    public PostbackResult declareConversion(Long advertiserId, PostbackRequest request) {
+    public PostbackResult declareConversion(
+            Long advertiserId,
+            PostbackRequest request) {
 
-        var existing = conversionRepository.findByAdvertiserIdAndOrderId(advertiserId, request.orderId());
+        var existing = conversionRepository
+                .findByAdvertiserIdAndOrderId(advertiserId, request.orderId());
 
         if (existing.isPresent()) {
             return new PostbackResult(PostbackResponse.from(existing.get()), true);
@@ -45,7 +50,8 @@ public class ConversionServiceImpl implements ConversionService {
 
         Long campaignId = click.getParticipation().getCampaignId();
 
-        CampaignPostbackInfo campaign = offerApi.getCampaignPostbackInfo(campaignId)
+        CampaignPostbackInfo campaign = offerApi
+                .getCampaignPostbackInfo(campaignId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found"));
 
         if (!campaign.advertiserId().equals(advertiserId)) {
@@ -64,10 +70,13 @@ public class ConversionServiceImpl implements ConversionService {
 
         Conversion saved = conversionRepository.save(conversion);
 
+        commissionService.createForConversion(saved, campaignId, campaign.commissionAmount());
+
         return new PostbackResult(PostbackResponse.from(saved), false);
     }
 
     private void validateRemunerationModel(String remunerationModel, ConversionType conversionType) {
+
         boolean compatible = switch (remunerationModel) {
             case "CPL" -> conversionType == ConversionType.INSCRIPTION;
             case "CPA" -> conversionType == ConversionType.VENTE;
@@ -75,9 +84,8 @@ public class ConversionServiceImpl implements ConversionService {
         };
 
         if (!compatible) {
-            throw new IncompatibleConversionException(
-                    "Conversion type " + conversionType
-                            + " is incompatible with remuneration model " + remunerationModel);
+            throw new IncompatibleConversionException("Conversion type " + conversionType
+                    + " is incompatible with remuneration model " + remunerationModel);
         }
     }
 }

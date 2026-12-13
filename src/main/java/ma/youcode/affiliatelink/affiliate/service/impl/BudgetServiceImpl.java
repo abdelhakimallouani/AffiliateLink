@@ -7,9 +7,13 @@ import ma.youcode.affiliatelink.affiliate.event.BudgetMisAJour;
 import ma.youcode.affiliatelink.affiliate.exception.CampaignBudgetNotFoundException;
 import ma.youcode.affiliatelink.affiliate.repository.CampaignBudgetRepository;
 import ma.youcode.affiliatelink.affiliate.service.BudgetService;
+import ma.youcode.affiliatelink.offer.api.OfferApi;
+
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 
@@ -19,10 +23,20 @@ public class BudgetServiceImpl implements BudgetService {
 
     private final CampaignBudgetRepository budgetRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final OfferApi offerApi;
 
     @Override
     @Transactional(readOnly = true)
-    public BigDecimal getRemainingBudget(Long campaignId) {
+    public BigDecimal getRemainingBudget(Long campaignId, Long advertiserId) {
+
+        var campaign = offerApi.getCampaignPostbackInfo(campaignId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found"));
+
+        if (!campaign.advertiserId().equals(advertiserId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You do not own this campaign");
+        }
 
         CampaignBudget budget = budgetRepository.findByCampaignId(campaignId)
                 .orElseThrow(() -> new CampaignBudgetNotFoundException("Budget not found for campaign: " + campaignId));
