@@ -1,5 +1,8 @@
 package ma.youcode.affiliatelink.affiliate.event;
 
-public class BudgetMisAJour {
-    
+import java.math.BigDecimal;
+
+public record BudgetMisAJour(
+        Long campaignId,
+        BigDecimal remainingAmount) {
 }

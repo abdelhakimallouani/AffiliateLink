@@ -1,5 +1,4 @@
 package ma.youcode.affiliatelink.affiliate.event;
 
-public class BudgetEpuise {
-    
+public record BudgetEpuise(Long campaignId) {
 }
