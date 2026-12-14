@@ -9,6 +9,7 @@ import ma.youcode.affiliatelink.offer.entity.Campaign;
 import ma.youcode.affiliatelink.offer.enums.CampaignStatus;
 import ma.youcode.affiliatelink.offer.repository.CampaignRepository;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -19,34 +20,43 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class OfferApiImpl implements OfferApi {
 
-    private final CampaignRepository campaignRepository;
+        private final CampaignRepository campaignRepository;
 
-    @Override
-    public CampaignAvailability getCampaignAvailability(Long campaignId) {
+        @Override
+        public CampaignAvailability getCampaignAvailability(Long campaignId) {
 
-        return campaignRepository.findById(campaignId)
-                .map(campaign -> new CampaignAvailability(campaign.getId(), true,
-                        campaign.getStatus() == CampaignStatus.ACTIVE))
-                .orElseGet(() -> new CampaignAvailability(campaignId, false, false));
-    }
+                return campaignRepository.findById(campaignId)
+                                .map(campaign -> new CampaignAvailability(campaign.getId(), true,
+                                                campaign.getStatus() == CampaignStatus.ACTIVE))
+                                .orElseGet(() -> new CampaignAvailability(campaignId, false, false));
+        }
 
-    @Override
-    public Optional<CampaignTrackingInfo> getCampaignTrackingInfo(Long campaignId) {
-        return campaignRepository.findById(campaignId)
-                .map(campaign -> new CampaignTrackingInfo(
-                        campaign.getId(),
-                        campaign.getStatus() == CampaignStatus.ACTIVE,
-                        campaign.getOffer().getTargetUrl()));
-    }
+        @Override
+        public Optional<CampaignTrackingInfo> getCampaignTrackingInfo(Long campaignId) {
+                return campaignRepository.findById(campaignId)
+                                .map(campaign -> new CampaignTrackingInfo(
+                                                campaign.getId(),
+                                                campaign.getStatus() == CampaignStatus.ACTIVE,
+                                                campaign.getOffer().getTargetUrl(),
+                                                campaign.getPayoutModel().name(),
+                                                campaign.getPayoutValue()));
+        }
 
-    @Override
-    public Optional<CampaignPostbackInfo> getCampaignPostbackInfo(
-            Long campaignId) {
-        return campaignRepository.findById(campaignId)
-                .map(campaign -> new CampaignPostbackInfo(
-                        campaign.getId(),
-                        campaign.getOffer().getAdvertiserId(), // à adapter à ton modèle
-                        campaign.getPayoutModel().name() // à adapter
-                ));
-    }
+        @Override
+        public Optional<CampaignPostbackInfo> getCampaignPostbackInfo(
+                        Long campaignId) {
+                return campaignRepository.findById(campaignId)
+                                .map(campaign -> new CampaignPostbackInfo(
+                                                campaign.getId(),
+                                                campaign.getOffer().getAdvertiserId(), // à adapter à ton modèle
+                                                campaign.getPayoutModel().name(), // à adapter
+                                                campaign.getPayoutValue()));
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public Optional<BigDecimal> getCampaignBudget(Long campaignId) {
+
+                return campaignRepository.findById(campaignId).map(Campaign::getBudget);
+        }
 }

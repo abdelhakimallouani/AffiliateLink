@@ -3,7 +3,9 @@ package ma.youcode.affiliatelink.common.handler;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import ma.youcode.affiliatelink.affiliate.exception.AffiliateLinkNotFoundException;
+import ma.youcode.affiliatelink.affiliate.exception.CampaignBudgetNotFoundException;
 import ma.youcode.affiliatelink.affiliate.exception.CampaignNotAvailableException;
+import ma.youcode.affiliatelink.affiliate.exception.IncompatibleConversionException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationAlreadyExistsException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationNotFoundException;
 import ma.youcode.affiliatelink.affiliate.exception.PublisherNotActiveException;
@@ -31,137 +33,160 @@ import java.time.OffsetDateTime;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private ProblemDetail buildProblem(HttpStatus status, String title, String detail, WebRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        private ProblemDetail buildProblem(HttpStatus status, String title, String detail, WebRequest request) {
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
 
-        problem.setTitle(title);
-        problem.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
-        problem.setProperty("timestamp", OffsetDateTime.now());
+                problem.setTitle(title);
+                problem.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
+                problem.setProperty("timestamp", OffsetDateTime.now());
 
-        return problem;
-    }
+                return problem;
+        }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleNotFound(ResourceNotFoundException ex, WebRequest request) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(buildProblem(HttpStatus.NOT_FOUND, "Resource Not Found", ex.getMessage(), request));
-    }
+        @ExceptionHandler(ResourceNotFoundException.class)
+        public ResponseEntity<ProblemDetail> handleNotFound(ResourceNotFoundException ex, WebRequest request) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                .body(buildProblem(HttpStatus.NOT_FOUND, "Resource Not Found", ex.getMessage(),
+                                                request));
+        }
 
-    @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<ProblemDetail> handleInvalidCredentials(InvalidCredentialsException ex, WebRequest request) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(buildProblem(HttpStatus.UNAUTHORIZED, "Unauthorized", ex.getMessage(), request));
-    }
+        @ExceptionHandler(InvalidCredentialsException.class)
+        public ResponseEntity<ProblemDetail> handleInvalidCredentials(InvalidCredentialsException ex,
+                        WebRequest request) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                                .body(buildProblem(HttpStatus.UNAUTHORIZED, "Unauthorized", ex.getMessage(), request));
+        }
 
-    @ExceptionHandler(AccountNotActiveException.class)
-    public ResponseEntity<ProblemDetail> handleAccountNotActive(AccountNotActiveException ex, WebRequest request) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(buildProblem(HttpStatus.FORBIDDEN, "Account Not Active", ex.getMessage(), request));
-    }
+        @ExceptionHandler(AccountNotActiveException.class)
+        public ResponseEntity<ProblemDetail> handleAccountNotActive(AccountNotActiveException ex, WebRequest request) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                                .body(buildProblem(HttpStatus.FORBIDDEN, "Account Not Active", ex.getMessage(),
+                                                request));
+        }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException ex, WebRequest request) {
-        String detail = ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage()).findFirst()
-                .orElse("Validation failed");
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException ex, WebRequest request) {
+                String detail = ex.getBindingResult().getFieldErrors().stream()
+                                .map(error -> error.getField() + ": " + error.getDefaultMessage()).findFirst()
+                                .orElse("Validation failed");
 
-        return ResponseEntity.badRequest()
-                .body(buildProblem(HttpStatus.BAD_REQUEST, "Validation Error", detail, request));
-    }
+                return ResponseEntity.badRequest()
+                                .body(buildProblem(HttpStatus.BAD_REQUEST, "Validation Error", detail, request));
+        }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ProblemDetail> handleInvalidBody(HttpMessageNotReadableException ex, WebRequest request) {
-        return ResponseEntity.badRequest().body(buildProblem(HttpStatus.BAD_REQUEST, "Invalid Request Body",
-                "The request body is missing or has an invalid format.", request));
-    }
+        @ExceptionHandler(HttpMessageNotReadableException.class)
+        public ResponseEntity<ProblemDetail> handleInvalidBody(HttpMessageNotReadableException ex, WebRequest request) {
+                return ResponseEntity.badRequest().body(buildProblem(HttpStatus.BAD_REQUEST, "Invalid Request Body",
+                                "The request body is missing or has an invalid format.", request));
+        }
 
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ProblemDetail> handleConstraintViolation(ConstraintViolationException ex,
-            WebRequest request) {
-        return ResponseEntity.badRequest()
-                .body(buildProblem(HttpStatus.BAD_REQUEST, "Constraint Violation", ex.getMessage(), request));
-    }
+        @ExceptionHandler(ConstraintViolationException.class)
+        public ResponseEntity<ProblemDetail> handleConstraintViolation(ConstraintViolationException ex,
+                        WebRequest request) {
+                return ResponseEntity.badRequest()
+                                .body(buildProblem(HttpStatus.BAD_REQUEST, "Constraint Violation", ex.getMessage(),
+                                                request));
+        }
 
-    @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ProblemDetail> handleBusiness(BusinessException ex, WebRequest request) {
-        return ResponseEntity.badRequest()
-                .body(buildProblem(HttpStatus.BAD_REQUEST, "Business Error", ex.getMessage(), request));
-    }
+        @ExceptionHandler(BusinessException.class)
+        public ResponseEntity<ProblemDetail> handleBusiness(BusinessException ex, WebRequest request) {
+                return ResponseEntity.badRequest()
+                                .body(buildProblem(HttpStatus.BAD_REQUEST, "Business Error", ex.getMessage(), request));
+        }
 
-    // @ExceptionHandler(Exception.class)
-    // public ResponseEntity<ProblemDetail> handleGeneral(Exception ex, WebRequest
-    // request) {
-    // return
-    // ResponseEntity.internalServerError().body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR,
-    // "Internal Server Error", "An unexpected error occurred.", request));
-    // }
+        // @ExceptionHandler(Exception.class)
+        // public ResponseEntity<ProblemDetail> handleGeneral(Exception ex, WebRequest
+        // request) {
+        // return
+        // ResponseEntity.internalServerError().body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR,
+        // "Internal Server Error", "An unexpected error occurred.", request));
+        // }
 
-    @ExceptionHandler(InvalidTokenException.class)
-    public ResponseEntity<ProblemDetail> handleInvalidToken(InvalidTokenException ex, WebRequest request) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(buildProblem(HttpStatus.UNAUTHORIZED, "Invalid Token", ex.getMessage(), request));
-    }
+        @ExceptionHandler(InvalidTokenException.class)
+        public ResponseEntity<ProblemDetail> handleInvalidToken(InvalidTokenException ex, WebRequest request) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                                .body(buildProblem(HttpStatus.UNAUTHORIZED, "Invalid Token", ex.getMessage(), request));
+        }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex, WebRequest request) {
+        @ExceptionHandler(AccessDeniedException.class)
+        public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex, WebRequest request) {
 
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(buildProblem(HttpStatus.FORBIDDEN, "Access Denied",
-                "You do not have permission to access this resource.", request));
-    }
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                                .body(buildProblem(HttpStatus.FORBIDDEN, "Access Denied",
+                                                "You do not have permission to access this resource.", request));
+        }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ProblemDetail> handleUnexpectedException(
-            Exception ex,
-            HttpServletRequest request) {
+        @ExceptionHandler(Exception.class)
+        public ResponseEntity<ProblemDetail> handleUnexpectedException(
+                        Exception ex,
+                        HttpServletRequest request) {
 
-        log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+                log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
 
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+                ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
 
-        problem.setTitle("Internal Server Error");
-        problem.setDetail("An unexpected error occurred.");
+                problem.setTitle("Internal Server Error");
+                problem.setDetail("An unexpected error occurred.");
 
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
-    }
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
+        }
 
-    @ExceptionHandler(ParticipationNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleParticipationNotFound(ParticipationNotFoundException ex,
-            WebRequest request) {
+        @ExceptionHandler(ParticipationNotFoundException.class)
+        public ResponseEntity<ProblemDetail> handleParticipationNotFound(ParticipationNotFoundException ex,
+                        WebRequest request) {
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(buildProblem(HttpStatus.NOT_FOUND, "Participation Not Found", ex.getMessage(), request));
-    }
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                .body(buildProblem(HttpStatus.NOT_FOUND, "Participation Not Found", ex.getMessage(),
+                                                request));
+        }
 
-    @ExceptionHandler(CampaignNotAvailableException.class)
-    public ResponseEntity<ProblemDetail> handleCampaignNotAvailable(
-            CampaignNotAvailableException ex, WebRequest request) {
+        @ExceptionHandler(CampaignNotAvailableException.class)
+        public ResponseEntity<ProblemDetail> handleCampaignNotAvailable(
+                        CampaignNotAvailableException ex, WebRequest request) {
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(buildProblem(HttpStatus.NOT_FOUND, "Campaign Not Available", ex.getMessage(), request));
-    }
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                .body(buildProblem(HttpStatus.NOT_FOUND, "Campaign Not Available", ex.getMessage(),
+                                                request));
+        }
 
-    @ExceptionHandler(PublisherNotActiveException.class)
-    public ResponseEntity<ProblemDetail> handlePublisherNotActive(
-            PublisherNotActiveException ex, WebRequest request) {
+        @ExceptionHandler(PublisherNotActiveException.class)
+        public ResponseEntity<ProblemDetail> handlePublisherNotActive(
+                        PublisherNotActiveException ex, WebRequest request) {
 
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(buildProblem(HttpStatus.FORBIDDEN, "Publisher Not Active", ex.getMessage(), request));
-    }
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                                .body(buildProblem(HttpStatus.FORBIDDEN, "Publisher Not Active", ex.getMessage(),
+                                                request));
+        }
 
-    @ExceptionHandler(ParticipationAlreadyExistsException.class)
-    public ResponseEntity<ProblemDetail> handleParticipationAlreadyExists(
-            ParticipationAlreadyExistsException ex, WebRequest request) {
+        @ExceptionHandler(ParticipationAlreadyExistsException.class)
+        public ResponseEntity<ProblemDetail> handleParticipationAlreadyExists(
+                        ParticipationAlreadyExistsException ex, WebRequest request) {
 
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(buildProblem(HttpStatus.CONFLICT, "Participation Already Exists", ex.getMessage(), request));
-    }
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                                .body(buildProblem(HttpStatus.CONFLICT, "Participation Already Exists", ex.getMessage(),
+                                                request));
+        }
 
-    @ExceptionHandler(AffiliateLinkNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleAffiliateLinkNotFound(
-            AffiliateLinkNotFoundException ex, WebRequest request) {
+        @ExceptionHandler(AffiliateLinkNotFoundException.class)
+        public ResponseEntity<ProblemDetail> handleAffiliateLinkNotFound(
+                        AffiliateLinkNotFoundException ex, WebRequest request) {
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(buildProblem(HttpStatus.NOT_FOUND, "Affiliate Link Not Found", ex.getMessage(), request));
-    }
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                .body(buildProblem(HttpStatus.NOT_FOUND, "Affiliate Link Not Found", ex.getMessage(),
+                                                request));
+        }
+
+        @ExceptionHandler(IncompatibleConversionException.class)
+        public ProblemDetail handleIncompatibleConversion(
+                        IncompatibleConversionException ex) {
+
+                return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        }
+
+        @ExceptionHandler(CampaignBudgetNotFoundException.class)
+        public ProblemDetail handleIncompatibleConversion(CampaignBudgetNotFoundException ex) {
+
+                return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        }
 
 }

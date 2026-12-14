@@ -7,6 +7,7 @@ import ma.youcode.affiliatelink.affiliate.entity.Participation;
 import ma.youcode.affiliatelink.affiliate.exception.AffiliateLinkNotFoundException;
 import ma.youcode.affiliatelink.affiliate.repository.ClickRepository;
 import ma.youcode.affiliatelink.affiliate.repository.ParticipationRepository;
+import ma.youcode.affiliatelink.affiliate.service.CommissionService;
 import ma.youcode.affiliatelink.affiliate.service.TrackingService;
 import ma.youcode.affiliatelink.affiliate.util.IpHashUtil;
 import ma.youcode.affiliatelink.offer.api.CampaignTrackingInfo;
@@ -23,40 +24,48 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TrackingServiceImpl implements TrackingService {
 
-    private static final Duration BILLABLE_WINDOW = Duration.ofMinutes(10);
+        private static final Duration BILLABLE_WINDOW = Duration.ofMinutes(10);
 
-    private final ParticipationRepository participationRepository;
-    private final ClickRepository clickRepository;
-    private final IpHashUtil ipHasher;
-    private final OfferApi offerApi;
+        private final ParticipationRepository participationRepository;
+        private final ClickRepository clickRepository;
+        private final IpHashUtil ipHasher;
+        private final OfferApi offerApi;
+        private final CommissionService commissionService;
 
-    @Override
-    @Transactional
-    public ClickRedirect registerClick(String linkCode, String ipAddress) {
+        @Override
+        @Transactional
+        public ClickRedirect registerClick(String linkCode, String ipAddress) {
 
-        Participation participation = participationRepository
-                .findByLinkCode(linkCode)
-                .filter(Participation::isActive)
-                .orElseThrow(() -> new AffiliateLinkNotFoundException("Affiliate link not found"));
+                Participation participation = participationRepository
+                                .findByLinkCode(linkCode)
+                                .filter(Participation::isActive)
+                                .orElseThrow(() -> new AffiliateLinkNotFoundException("Affiliate link not found"));
 
-        CampaignTrackingInfo campaign = offerApi.getCampaignTrackingInfo(participation.getCampaignId())
-                .filter(CampaignTrackingInfo::active)
-                .orElseThrow(() -> new AffiliateLinkNotFoundException("Campaign is not available"));
+                CampaignTrackingInfo campaign = offerApi.getCampaignTrackingInfo(participation.getCampaignId())
+                                .filter(CampaignTrackingInfo::active)
+                                .orElseThrow(() -> new AffiliateLinkNotFoundException("Campaign is not available"));
 
-        String ipHash = ipHasher.hash(ipAddress);
+                String ipHash = ipHasher.hash(ipAddress);
 
-        LocalDateTime since = LocalDateTime.now().minus(BILLABLE_WINDOW);
+                LocalDateTime since = LocalDateTime.now().minus(BILLABLE_WINDOW);
 
-        boolean billable = !clickRepository
-                .existsRecentBillableClick(participation.getId(), ipHash, since);
+                boolean billable = !clickRepository
+                                .existsRecentBillableClick(participation.getId(), ipHash, since);
 
-        Click click = new Click(participation, ipHash, billable);
+                Click click = new Click(participation, ipHash, billable);
 
-        clickRepository.save(click);
+                Click savedClick = clickRepository.save(click);
 
-        String redirectUrl = UriComponentsBuilder.fromUriString(campaign.landingUrl())
-                .queryParam("aff_click_id", click.getId()).build().encode().toUriString();
+                // commission uniquement pour les clics CPC facturables
+                if (billable && "CPC".equals(campaign.remunerationModel())) {
 
-        return new ClickRedirect(click.getId(), redirectUrl);
-    }
+                        commissionService.createForClick(savedClick, campaign.campaignId(),
+                                        campaign.commissionAmount());
+                }
+
+                String redirectUrl = UriComponentsBuilder.fromUriString(campaign.landingUrl())
+                                .queryParam("aff_click_id", click.getId()).build().encode().toUriString();
+
+                return new ClickRedirect(click.getId(), redirectUrl);
+        }
 }
