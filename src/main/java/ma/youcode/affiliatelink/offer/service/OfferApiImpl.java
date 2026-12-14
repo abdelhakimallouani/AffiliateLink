@@ -9,6 +9,7 @@ import ma.youcode.affiliatelink.offer.entity.Campaign;
 import ma.youcode.affiliatelink.offer.enums.CampaignStatus;
 import ma.youcode.affiliatelink.offer.repository.CampaignRepository;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -50,5 +51,12 @@ public class OfferApiImpl implements OfferApi {
                                                 campaign.getOffer().getAdvertiserId(), // à adapter à ton modèle
                                                 campaign.getPayoutModel().name(), // à adapter
                                                 campaign.getPayoutValue()));
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public Optional<BigDecimal> getCampaignBudget(Long campaignId) {
+
+                return campaignRepository.findById(campaignId).map(Campaign::getBudget);
         }
 }

@@ -1,5 +1,6 @@
 package ma.youcode.affiliatelink.offer.api;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 public interface OfferApi {
@@ -9,5 +10,7 @@ public interface OfferApi {
     Optional<CampaignTrackingInfo> getCampaignTrackingInfo(Long campaignId);
 
     Optional<CampaignPostbackInfo> getCampaignPostbackInfo(Long campaignId);
+
+    Optional<BigDecimal> getCampaignBudget(Long campaignId);
 
 }

@@ -38,6 +38,8 @@ public class BudgetServiceImpl implements BudgetService {
                     "You do not own this campaign");
         }
 
+        System.out.println("test methode 1 ---------------------------------------------------------------");
+
         CampaignBudget budget = budgetRepository.findByCampaignId(campaignId)
                 .orElseThrow(() -> new CampaignBudgetNotFoundException("Budget not found for campaign: " + campaignId));
 
@@ -51,6 +53,14 @@ public class BudgetServiceImpl implements BudgetService {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Commission amount must be greater than zero");
         }
+
+        BigDecimal totalBudget = offerApi.getCampaignBudget(campaignId)
+                .orElseThrow(() -> new CampaignBudgetNotFoundException("Campaign budget not found: " + campaignId));
+
+        budgetRepository.createIfAbsent(campaignId, totalBudget);
+
+
+        System.out.println("test methode 2---------------------------------------------------------------");
 
         CampaignBudget budget = budgetRepository.findByCampaignIdForUpdate(campaignId)
                 .orElseThrow(() -> new CampaignBudgetNotFoundException("Budget not found for campaign: " + campaignId));

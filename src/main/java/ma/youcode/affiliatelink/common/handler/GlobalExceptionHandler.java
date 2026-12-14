@@ -3,6 +3,7 @@ package ma.youcode.affiliatelink.common.handler;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import ma.youcode.affiliatelink.affiliate.exception.AffiliateLinkNotFoundException;
+import ma.youcode.affiliatelink.affiliate.exception.CampaignBudgetNotFoundException;
 import ma.youcode.affiliatelink.affiliate.exception.CampaignNotAvailableException;
 import ma.youcode.affiliatelink.affiliate.exception.IncompatibleConversionException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationAlreadyExistsException;
@@ -179,8 +180,13 @@ public class GlobalExceptionHandler {
         public ProblemDetail handleIncompatibleConversion(
                         IncompatibleConversionException ex) {
 
-
                 return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        }
+
+        @ExceptionHandler(CampaignBudgetNotFoundException.class)
+        public ProblemDetail handleIncompatibleConversion(CampaignBudgetNotFoundException ex) {
+
+                return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         }
 
 }
