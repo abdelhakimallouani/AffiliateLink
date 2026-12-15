@@ -234,4 +234,14 @@ public class GlobalExceptionHandler {
                                 "Invalid Rejection Reason", ex.getMessage(), request));
         }
 
+        @ExceptionHandler(IllegalStateException.class)
+        public ResponseEntity<ProblemDetail> handleIllegalStateException(
+                        IllegalStateException ex, WebRequest request) {
+
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Illegal State", ex.getMessage(),
+                                                request));
+        }
+
 }

@@ -1,6 +1,7 @@
 package ma.youcode.affiliatelink.offer.service;
 
 import lombok.RequiredArgsConstructor;
+import ma.youcode.affiliatelink.offer.api.AdvertiserCampaignInfo;
 import ma.youcode.affiliatelink.offer.api.CampaignAvailability;
 import ma.youcode.affiliatelink.offer.api.CampaignPostbackInfo;
 import ma.youcode.affiliatelink.offer.api.CampaignTrackingInfo;
@@ -10,6 +11,7 @@ import ma.youcode.affiliatelink.offer.enums.CampaignStatus;
 import ma.youcode.affiliatelink.offer.repository.CampaignRepository;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -58,5 +60,16 @@ public class OfferApiImpl implements OfferApi {
         public Optional<BigDecimal> getCampaignBudget(Long campaignId) {
 
                 return campaignRepository.findById(campaignId).map(Campaign::getBudget);
+        }
+
+        @Override
+        public List<AdvertiserCampaignInfo> getCampaignsByAdvertiserId(Long advertiserId) {
+
+                return campaignRepository.findAllByAdvertiserId(advertiserId)
+                                .stream()
+                                .map(campaign -> new AdvertiserCampaignInfo(
+                                                campaign.getId(),
+                                                campaign.getStatus().name().equals("ACTIVE")))
+                                .toList();
         }
 }
