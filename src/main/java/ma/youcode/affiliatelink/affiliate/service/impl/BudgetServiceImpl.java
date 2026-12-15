@@ -59,7 +59,6 @@ public class BudgetServiceImpl implements BudgetService {
 
         budgetRepository.createIfAbsent(campaignId, totalBudget);
 
-
         System.out.println("test methode 2---------------------------------------------------------------");
 
         CampaignBudget budget = budgetRepository.findByCampaignIdForUpdate(campaignId)
@@ -85,5 +84,32 @@ public class BudgetServiceImpl implements BudgetService {
         }
 
         return true;
+    }
+
+    @Override
+    @Transactional
+    public void release(Long campaignId, BigDecimal amount) {
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Release amount must be greater than zero");
+        }
+
+        CampaignBudget budget = budgetRepository
+                .findByCampaignIdForUpdate(campaignId)
+                .orElseThrow(() -> new CampaignBudgetNotFoundException("Budget not found for campaign: " + campaignId));
+
+        BigDecimal committed = budget.getCommittedAmount();
+
+        if (committed.compareTo(amount) < 0) {
+            throw new IllegalStateException("Cannot release more than the committed budget");
+        }
+
+        BigDecimal newCommitted = committed.subtract(amount);
+
+        budget.setCommittedAmount(newCommitted);
+
+        BigDecimal remaining = budget.getTotalAmount().subtract(newCommitted);
+
+        eventPublisher.publishEvent(new BudgetMisAJour(campaignId, remaining));
     }
 }
