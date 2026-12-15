@@ -1,5 +1,17 @@
 package ma.youcode.affiliatelink.affiliate.service;
 
-public class DashboardService {
-    
+import org.springframework.data.domain.Pageable;
+
+import ma.youcode.affiliatelink.affiliate.dto.response.AdvertiserDashboardResponse;
+import ma.youcode.affiliatelink.affiliate.dto.response.PublisherDashboardResponse;
+
+public interface DashboardService {
+
+    PublisherDashboardResponse getPublisherDashboard(
+            Long publisherId,
+            Pageable pageable);
+
+    AdvertiserDashboardResponse getAdvertiserDashboard(
+            Long advertiserId,
+            Pageable pageable);
 }

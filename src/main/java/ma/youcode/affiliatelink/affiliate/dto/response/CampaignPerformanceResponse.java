@@ -1,5 +1,14 @@
 package ma.youcode.affiliatelink.affiliate.dto.response;
 
-public class CampaignPerformanceResponse {
-    
+import java.math.BigDecimal;
+
+public record CampaignPerformanceResponse(
+        Long campaignId,
+        boolean active,
+        long billableClicks,
+        long nonBillableClicks,
+        long conversions,
+        BigDecimal pendingCommissions,
+        BigDecimal validatedCommissions,
+        BigDecimal rejectedCommissions) {
 }
