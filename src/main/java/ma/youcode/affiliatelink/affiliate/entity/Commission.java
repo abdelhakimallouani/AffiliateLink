@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import ma.youcode.affiliatelink.affiliate.enums.CommissionStatus;
 
 import java.math.BigDecimal;
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "affiliate_commissions")
 @Getter
+@Setter 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Commission {
 
