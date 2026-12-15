@@ -1,6 +1,7 @@
 package ma.youcode.affiliatelink.affiliate.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import ma.youcode.affiliatelink.affiliate.dto.response.CommissionResponse;
 import ma.youcode.affiliatelink.affiliate.entity.Click;
 import ma.youcode.affiliatelink.affiliate.entity.Commission;
 import ma.youcode.affiliatelink.affiliate.entity.Conversion;
@@ -117,17 +118,31 @@ public class CommissionServiceImpl implements CommissionService {
     private void verifyPendingStatus(Commission commission) {
 
         if (commission.getStatus() != CommissionStatus.EN_ATTENTE) {
-            throw new CommissionAlreadyProcessedException("Commission " + commission.getId() + " has already been processed");
+            throw new CommissionAlreadyProcessedException(
+                    "Commission " + commission.getId() + " has already been processed");
         }
     }
 
     private void verifyCampaignOwnership(Commission commission, Long advertiserId) {
 
         CampaignPostbackInfo campaign = offerApi.getCampaignPostbackInfo(commission.getCampaignId())
-                .orElseThrow(() -> new CampaignNotFoundException("Campaign not found with id: " + commission.getCampaignId()));
+                .orElseThrow(() -> new CampaignNotFoundException(
+                        "Campaign not found with id: " + commission.getCampaignId()));
 
         if (!campaign.advertiserId().equals(advertiserId)) {
             throw new UnauthorizedCampaignAccessException("You are not the owner of this campaign");
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CommissionResponse getCommissionById(Long commissionId, Long advertiserId) {
+
+        Commission commission = commissionRepository.findById(commissionId)
+                .orElseThrow(() -> new CommissionNotFoundException("Commission not found"));
+
+        verifyCampaignOwnership(commission, advertiserId);
+
+        return CommissionResponse.from(commission);
     }
 }
