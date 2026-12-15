@@ -5,10 +5,15 @@ import jakarta.validation.ConstraintViolationException;
 import ma.youcode.affiliatelink.affiliate.exception.AffiliateLinkNotFoundException;
 import ma.youcode.affiliatelink.affiliate.exception.CampaignBudgetNotFoundException;
 import ma.youcode.affiliatelink.affiliate.exception.CampaignNotAvailableException;
+import ma.youcode.affiliatelink.affiliate.exception.CampaignNotFoundException;
+import ma.youcode.affiliatelink.affiliate.exception.CommissionAlreadyProcessedException;
+import ma.youcode.affiliatelink.affiliate.exception.CommissionNotFoundException;
 import ma.youcode.affiliatelink.affiliate.exception.IncompatibleConversionException;
+import ma.youcode.affiliatelink.affiliate.exception.InvalidRejectionReasonException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationAlreadyExistsException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationNotFoundException;
 import ma.youcode.affiliatelink.affiliate.exception.PublisherNotActiveException;
+import ma.youcode.affiliatelink.affiliate.exception.UnauthorizedCampaignAccessException;
 import ma.youcode.affiliatelink.common.exception.AccountNotActiveException;
 import ma.youcode.affiliatelink.common.exception.BusinessException;
 import ma.youcode.affiliatelink.common.exception.InvalidCredentialsException;
@@ -187,6 +192,46 @@ public class GlobalExceptionHandler {
         public ProblemDetail handleIncompatibleConversion(CampaignBudgetNotFoundException ex) {
 
                 return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        }
+
+        @ExceptionHandler(CommissionNotFoundException.class)
+        public ResponseEntity<ProblemDetail> handleCommissionNotFound(
+                        CommissionNotFoundException ex, WebRequest request) {
+
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                                buildProblem(HttpStatus.NOT_FOUND, "Commission Not Found", ex.getMessage(), request));
+        }
+
+        @ExceptionHandler(CampaignNotFoundException.class)
+        public ResponseEntity<ProblemDetail> handleCampaignNotFound(
+                        CampaignNotFoundException ex, WebRequest request) {
+
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                                buildProblem(HttpStatus.NOT_FOUND, "Campaign Not Found", ex.getMessage(), request));
+        }
+
+        @ExceptionHandler(UnauthorizedCampaignAccessException.class)
+        public ResponseEntity<ProblemDetail> handleUnauthorizedCampaignAccess(
+                        UnauthorizedCampaignAccessException ex, WebRequest request) {
+
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                                .body(buildProblem(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), request));
+        }
+
+        @ExceptionHandler(CommissionAlreadyProcessedException.class)
+        public ResponseEntity<ProblemDetail> handleCommissionAlreadyProcessed(
+                        CommissionAlreadyProcessedException ex, WebRequest request) {
+
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(buildProblem(HttpStatus.CONFLICT,
+                                "Commission Already Processed", ex.getMessage(), request));
+        }
+
+        @ExceptionHandler(InvalidRejectionReasonException.class)
+        public ResponseEntity<ProblemDetail> handleInvalidRejectionReason(
+                        InvalidRejectionReasonException ex, WebRequest request) {
+
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(buildProblem(HttpStatus.BAD_REQUEST,
+                                "Invalid Rejection Reason", ex.getMessage(), request));
         }
 
 }

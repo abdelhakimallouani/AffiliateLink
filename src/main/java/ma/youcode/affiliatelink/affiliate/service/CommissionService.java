@@ -10,4 +10,8 @@ public interface CommissionService {
     boolean createForConversion(Conversion conversion, Long campaignId, BigDecimal amount);
 
     boolean createForClick(Click click, Long campaignId, BigDecimal amount);
+
+    void validateCommission(Long commissionId, Long advertiserId);
+
+    void rejectCommission(Long commissionId, Long advertiserId, String reason);
 }
