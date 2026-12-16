@@ -21,8 +21,8 @@ import java.util.UUID;
 public interface DashboardRepository extends JpaRepository<Commission, Long> {
 
     // PROJECTIONS - DAILY STATISTICS
+    public interface DailyClickAggregate {
 
-    interface DailyClickAggregate {
         LocalDate getDate();
 
         Long getTotalClicks();
@@ -235,27 +235,27 @@ public interface DashboardRepository extends JpaRepository<Commission, Long> {
 
     @Query(value = """
             SELECT
-                CAST(c.created_at AS date) AS date,
-                COUNT(*) AS totalClicks,
-                COUNT(*) FILTER (WHERE c.billable = true) AS billableClicks,
-                COUNT(*) FILTER (WHERE c.billable = false) AS nonBillableClicks
+                CAST(c.created_at AS DATE) AS "date",
+                COUNT(*) AS "totalClicks",
+                COUNT(*) FILTER (WHERE c.billable = true) AS "billableClicks",
+                COUNT(*) FILTER (WHERE c.billable = false) AS "nonBillableClicks"
             FROM affiliate_clicks c
-            JOIN affiliate_participations p
+            INNER JOIN affiliate_participations p
                 ON p.id = c.participation_id
             WHERE p.publisher_id = :publisherId
               AND p.campaign_id = :campaignId
-            GROUP BY CAST(c.created_at AS date)
-            ORDER BY CAST(c.created_at AS date) DESC
+            GROUP BY CAST(c.created_at AS DATE)
+            ORDER BY CAST(c.created_at AS DATE) DESC
             """, countQuery = """
             SELECT COUNT(*)
             FROM (
-                SELECT CAST(c.created_at AS date)
+                SELECT CAST(c.created_at AS DATE)
                 FROM affiliate_clicks c
-                JOIN affiliate_participations p
+                INNER JOIN affiliate_participations p
                     ON p.id = c.participation_id
                 WHERE p.publisher_id = :publisherId
                   AND p.campaign_id = :campaignId
-                GROUP BY CAST(c.created_at AS date)
+                GROUP BY CAST(c.created_at AS DATE)
             ) daily
             """, nativeQuery = true)
     Page<DailyClickAggregate> findDailyClicksByPublisherAndCampaign(

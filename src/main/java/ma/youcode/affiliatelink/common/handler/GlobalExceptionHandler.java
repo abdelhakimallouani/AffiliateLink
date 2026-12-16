@@ -27,6 +27,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import lombok.extern.slf4j.Slf4j;
@@ -242,6 +243,20 @@ public class GlobalExceptionHandler {
                                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                                 .body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Illegal State", ex.getMessage(),
                                                 request));
+        }
+
+        @ExceptionHandler(ResponseStatusException.class)
+        public ResponseEntity<ProblemDetail> handleResponseStatusException(
+                        ResponseStatusException ex) {
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                ex.getStatusCode(),
+                                ex.getReason() != null ? ex.getReason() : "Request failed");
+
+                problem.setTitle("Request Error");
+
+                return ResponseEntity
+                                .status(ex.getStatusCode())
+                                .body(problem);
         }
 
 }

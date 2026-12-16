@@ -3,6 +3,8 @@ package ma.youcode.affiliatelink.affiliate.controller;
 import lombok.RequiredArgsConstructor;
 
 import ma.youcode.affiliatelink.affiliate.dto.response.AdvertiserDashboardResponse;
+import ma.youcode.affiliatelink.affiliate.dto.response.PublisherDailyClicksResponse;
+import ma.youcode.affiliatelink.affiliate.dto.response.PublisherDailyCommissionsResponse;
 import ma.youcode.affiliatelink.affiliate.dto.response.PublisherDashboardResponse;
 import ma.youcode.affiliatelink.affiliate.service.DashboardService;
 
@@ -81,5 +83,27 @@ public class DashboardController {
         }
 
         return PageRequest.of(page, size);
+    }
+
+    @GetMapping("/publisher/campaigns/{campaignId}/clicks/daily")
+    @PreAuthorize("hasRole('PUBLISHER')")
+    public ResponseEntity<PublisherDailyClicksResponse> getPublisherDailyClicks(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long campaignId, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Long publisherId = getProfileId(jwt);
+        Pageable pageable = createPageable(page, size);
+
+        return ResponseEntity.ok(dashboardService.getPublisherDailyClicks(publisherId, campaignId, pageable));
+    }
+
+    @GetMapping("/publisher/campaigns/{campaignId}/commissions/daily")
+    @PreAuthorize("hasRole('PUBLISHER')")
+    public ResponseEntity<PublisherDailyCommissionsResponse> getPublisherDailyCommissions(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable Long campaignId, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Long publisherId = getProfileId(jwt);
+        Pageable pageable = createPageable(page, size);
+
+        return ResponseEntity.ok(dashboardService.getPublisherDailyCommissions(publisherId, campaignId, pageable));
     }
 }

@@ -14,8 +14,10 @@ import ma.youcode.affiliatelink.offer.api.OfferApi;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -55,6 +57,10 @@ public class DashboardServiceImpl implements DashboardService {
         // 3. Transformer chaque participation en statistiques
 
         Page<PublisherPerformanceResponse> performances = participationPage.map(this::mapPublisherPerformance);
+        // Page<PublisherPerformanceResponse> performances =
+        // participationPage.map(participation ->
+        // mapPublisherPerformance(publisherId, participation)
+        // );
 
         // 4. Retourner le dashboard
 
@@ -137,8 +143,7 @@ public class DashboardServiceImpl implements DashboardService {
         List<CampaignPerformanceResponse> performances = selectedCampaigns.stream().map(this::mapCampaignPerformance)
                 .toList();
 
-        Page<CampaignPerformanceResponse> campaignPage = new PageImpl<>(performances,
-                pageable, allCampaigns.size());
+        Page<CampaignPerformanceResponse> campaignPage = new PageImpl<>(performances, pageable, allCampaigns.size());
 
         // 6. Retourner le dashboard
 
@@ -171,5 +176,40 @@ public class DashboardServiceImpl implements DashboardService {
 
     private BigDecimal getAdvertiserCommissionAmount(List<Long> campaignIds, CommissionStatus status) {
         return dashboardRepository.sumCommissionsByCampaignIdsAndStatus(campaignIds, status);
+    }
+
+    @Override
+    public PublisherDailyClicksResponse getPublisherDailyClicks(Long publisherId, Long campaignId, Pageable pageable) {
+        Participation participation = participationRepository.findByPublisherIdAndCampaignId(publisherId, campaignId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Campaign not found for this publisher"));
+
+        String campaignName = offerApi.getCampaignDashboardInfo(campaignId).map(info -> info.campaignName())
+                .orElse("Campagne inconnue");
+
+        Page<DailyClickStatResponse> dailyClicks = dashboardRepository
+                .findDailyClicksByPublisherAndCampaign(publisherId, campaignId, pageable)
+                .map(stat -> new DailyClickStatResponse(stat.getDate(), stat.getTotalClicks(), stat.getBillableClicks(),
+                        stat.getNonBillableClicks()));
+
+        return new PublisherDailyClicksResponse(participation.getCampaignId(), campaignName, dailyClicks);
+    }
+
+    @Override
+    public PublisherDailyCommissionsResponse getPublisherDailyCommissions(Long publisherId, Long campaignId,
+            Pageable pageable) {
+        Participation participation = participationRepository.findByPublisherIdAndCampaignId(publisherId, campaignId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Campaign not found for this publisher"));
+
+        String campaignName = offerApi.getCampaignDashboardInfo(campaignId).map(info -> info.campaignName())
+                .orElse("Campagne inconnue");
+
+        Page<DailyCommissionStatResponse> dailyCommissions = dashboardRepository
+                .findDailyCommissionsByPublisherAndCampaign(publisherId, campaignId, pageable)
+                .map(stat -> new DailyCommissionStatResponse(stat.getDate(), stat.getCommissionsCount(),
+                        stat.getTotalAmount()));
+
+        return new PublisherDailyCommissionsResponse(participation.getCampaignId(), campaignName, dailyCommissions);
     }
 }
