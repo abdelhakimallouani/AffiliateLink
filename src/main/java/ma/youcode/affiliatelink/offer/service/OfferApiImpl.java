@@ -3,6 +3,7 @@ package ma.youcode.affiliatelink.offer.service;
 import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.offer.api.AdvertiserCampaignInfo;
 import ma.youcode.affiliatelink.offer.api.CampaignAvailability;
+import ma.youcode.affiliatelink.offer.api.CampaignDashboardInfo;
 import ma.youcode.affiliatelink.offer.api.CampaignPostbackInfo;
 import ma.youcode.affiliatelink.offer.api.CampaignTrackingInfo;
 import ma.youcode.affiliatelink.offer.api.OfferApi;
@@ -71,5 +72,15 @@ public class OfferApiImpl implements OfferApi {
                                                 campaign.getId(),
                                                 campaign.getStatus().name().equals("ACTIVE")))
                                 .toList();
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public Optional<CampaignDashboardInfo> getCampaignDashboardInfo(Long campaignId) {
+
+                return campaignRepository.findById(campaignId)
+                                .map(campaign -> new CampaignDashboardInfo(
+                                                campaign.getId(),
+                                                campaign.getName()));
         }
 }

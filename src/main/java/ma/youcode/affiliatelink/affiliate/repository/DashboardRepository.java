@@ -5,17 +5,40 @@ import ma.youcode.affiliatelink.affiliate.entity.Conversion;
 import ma.youcode.affiliatelink.affiliate.entity.Click;
 import ma.youcode.affiliatelink.affiliate.enums.CommissionStatus;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.UUID;
 
 @Repository
 public interface DashboardRepository extends JpaRepository<Commission, Long> {
+
+    // PROJECTIONS - DAILY STATISTICS
+
+    interface DailyClickAggregate {
+        LocalDate getDate();
+
+        Long getTotalClicks();
+
+        Long getBillableClicks();
+
+        Long getNonBillableClicks();
+    }
+
+    interface DailyCommissionAggregate {
+        LocalDate getDate();
+
+        Long getCommissionsCount();
+
+        BigDecimal getTotalAmount();
+    }
 
     // CLICS - PUBLISHER
 
@@ -209,4 +232,85 @@ public interface DashboardRepository extends JpaRepository<Commission, Long> {
     BigDecimal sumCommissionsByCampaignIdsAndStatus(
             @Param("campaignIds") Collection<Long> campaignIds,
             @Param("status") CommissionStatus status);
+
+    @Query(value = """
+            SELECT
+                CAST(c.created_at AS date) AS date,
+                COUNT(*) AS totalClicks,
+                COUNT(*) FILTER (WHERE c.billable = true) AS billableClicks,
+                COUNT(*) FILTER (WHERE c.billable = false) AS nonBillableClicks
+            FROM affiliate_clicks c
+            JOIN affiliate_participations p
+                ON p.id = c.participation_id
+            WHERE p.publisher_id = :publisherId
+              AND p.campaign_id = :campaignId
+            GROUP BY CAST(c.created_at AS date)
+            ORDER BY CAST(c.created_at AS date) DESC
+            """, countQuery = """
+            SELECT COUNT(*)
+            FROM (
+                SELECT CAST(c.created_at AS date)
+                FROM affiliate_clicks c
+                JOIN affiliate_participations p
+                    ON p.id = c.participation_id
+                WHERE p.publisher_id = :publisherId
+                  AND p.campaign_id = :campaignId
+                GROUP BY CAST(c.created_at AS date)
+            ) daily
+            """, nativeQuery = true)
+    Page<DailyClickAggregate> findDailyClicksByPublisherAndCampaign(
+            @Param("publisherId") Long publisherId,
+            @Param("campaignId") Long campaignId,
+            Pageable pageable);
+
+    @Query(value = """
+            SELECT
+                CAST(cm.created_at AS date) AS date,
+                COUNT(*) AS commissionsCount,
+                COALESCE(SUM(cm.amount), 0) AS totalAmount
+            FROM affiliate_commissions cm
+            LEFT JOIN affiliate_clicks click_direct
+                ON click_direct.id = cm.click_id
+            LEFT JOIN affiliate_participations p_direct
+                ON p_direct.id = click_direct.participation_id
+            LEFT JOIN affiliate_conversions conv
+                ON conv.id = cm.conversion_id
+            LEFT JOIN affiliate_clicks click_conversion
+                ON click_conversion.id = conv.click_id
+            LEFT JOIN affiliate_participations p_conversion
+                ON p_conversion.id = click_conversion.participation_id
+            WHERE cm.campaign_id = :campaignId
+              AND (
+                  p_direct.publisher_id = :publisherId
+                  OR p_conversion.publisher_id = :publisherId
+              )
+            GROUP BY CAST(cm.created_at AS date)
+            ORDER BY CAST(cm.created_at AS date) DESC
+            """, countQuery = """
+            SELECT COUNT(*)
+            FROM (
+                SELECT CAST(cm.created_at AS date)
+                FROM affiliate_commissions cm
+                LEFT JOIN affiliate_clicks click_direct
+                    ON click_direct.id = cm.click_id
+                LEFT JOIN affiliate_participations p_direct
+                    ON p_direct.id = click_direct.participation_id
+                LEFT JOIN affiliate_conversions conv
+                    ON conv.id = cm.conversion_id
+                LEFT JOIN affiliate_clicks click_conversion
+                    ON click_conversion.id = conv.click_id
+                LEFT JOIN affiliate_participations p_conversion
+                    ON p_conversion.id = click_conversion.participation_id
+                WHERE cm.campaign_id = :campaignId
+                  AND (
+                      p_direct.publisher_id = :publisherId
+                      OR p_conversion.publisher_id = :publisherId
+                  )
+                GROUP BY CAST(cm.created_at AS date)
+            ) daily
+            """, nativeQuery = true)
+    Page<DailyCommissionAggregate> findDailyCommissionsByPublisherAndCampaign(
+            @Param("publisherId") Long publisherId,
+            @Param("campaignId") Long campaignId,
+            Pageable pageable);
 }

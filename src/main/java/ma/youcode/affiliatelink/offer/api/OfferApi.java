@@ -16,4 +16,6 @@ public interface OfferApi {
 
     List<AdvertiserCampaignInfo> getCampaignsByAdvertiserId(Long advertiserId);
 
+    Optional<CampaignDashboardInfo> getCampaignDashboardInfo(Long campaignId);
+
 }
