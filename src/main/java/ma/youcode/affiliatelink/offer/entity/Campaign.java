@@ -65,6 +65,7 @@ public class Campaign {
         this.offer = offer;
         this.status = CampaignStatus.DRAFT;
     }
+
     public Campaign(String name, LocalDateTime startDate, LocalDateTime endDate, BigDecimal budget,
             PayoutModel payoutModel, BigDecimal payoutValue) {
         this.name = name;
@@ -134,6 +135,19 @@ public class Campaign {
         this.budget = budget;
         this.payoutModel = payoutModel;
         this.payoutValue = payoutValue;
+    }
+
+    public void pause() {
+        if (this.status == CampaignStatus.ACTIVE) {
+            this.status = CampaignStatus.PAUSED;
+        }
+    }
+
+    public void archive() {
+        if (this.status == CampaignStatus.ACTIVE
+                || this.status == CampaignStatus.PAUSED) {
+            this.status = CampaignStatus.ARCHIVED;
+        }
     }
 
 }

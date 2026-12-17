@@ -22,4 +22,8 @@ public interface CampaignRepository extends JpaRepository<Campaign, Long> {
             """)
     List<Campaign> findAllByAdvertiserId(
             @Param("advertiserId") Long advertiserId);
+
+    List<Campaign> findAllByOfferAdvertiserIdAndStatus(
+            Long advertiserId,
+            CampaignStatus status);
 }

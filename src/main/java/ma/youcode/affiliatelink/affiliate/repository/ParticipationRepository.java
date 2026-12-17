@@ -23,4 +23,6 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
     Page<Participation> findAllByPublisherId(Long publisherId, Pageable pageable);
 
     Optional<Participation> findByPublisherIdAndCampaignId(Long publisherId, Long campaignId);
+
+    List<Participation> findAllByCampaignIdAndActiveTrue(Long campaignId);
 }
