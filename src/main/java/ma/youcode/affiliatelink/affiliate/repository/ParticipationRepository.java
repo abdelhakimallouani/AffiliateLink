@@ -2,6 +2,8 @@ package ma.youcode.affiliatelink.affiliate.repository;
 
 import ma.youcode.affiliatelink.affiliate.entity.Participation;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,4 +19,8 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
     Optional<Participation> findByLinkCodeAndActiveTrue(String linkCode);
 
     Optional<Participation> findByLinkCode(String linkCode);
+
+    Page<Participation> findAllByPublisherId(Long publisherId, Pageable pageable);
+
+    Optional<Participation> findByPublisherIdAndCampaignId(Long publisherId, Long campaignId);
 }

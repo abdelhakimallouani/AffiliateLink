@@ -24,75 +24,86 @@ import org.springframework.security.web.SecurityFilterChain;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtAuthenticationConverter jwtAuthenticationConverter;
-    private final RestAuthenticationEntryPoint authenticationEntryPoint;
-    private final RestAccessDeniedHandler accessDeniedHandler;
+        private final JwtAuthenticationConverter jwtAuthenticationConverter;
+        private final RestAuthenticationEntryPoint authenticationEntryPoint;
+        private final RestAccessDeniedHandler accessDeniedHandler;
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        @Bean
+        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        return http
+                return http
 
-                .csrf(AbstractHttpConfigurer::disable)
+                                .csrf(AbstractHttpConfigurer::disable)
 
-                .sessionManagement(session -> session.sessionCreationPolicy(
-                        SessionCreationPolicy.STATELESS))
+                                .sessionManagement(session -> session.sessionCreationPolicy(
+                                                SessionCreationPolicy.STATELESS))
 
-                .authorizeHttpRequests(auth -> auth
+                                .authorizeHttpRequests(auth -> auth
 
-                        // Public endpoints
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/auth/login",
-                                "/api/auth/refresh",
-                                "/api/auth/logout",
-                                "/api/publishers",
-                                "/api/advertisers")
-                        .permitAll()
-                        
-                        .requestMatchers("/r/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/postbacks")
-                        .hasRole("ADVERTISER")
+                                                // Public endpoints
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/auth/login",
+                                                                "/api/auth/refresh",
+                                                                "/api/auth/logout",
+                                                                "/api/publishers",
+                                                                "/api/advertisers")
+                                                .permitAll()
 
-                        // Admin
-                        .requestMatchers("/api/admins/**")
-                        .hasRole("ADMIN")
+                                                .requestMatchers("/r/**").permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/api/postbacks")
+                                                .hasRole("ADVERTISER")
 
-                        // Advertiser
-                        .requestMatchers("/api/advertisers/**")
-                        .hasRole("ADVERTISER")
+                                                // Admin
+                                                .requestMatchers("/api/admins/**")
+                                                .hasRole("ADMIN")
 
-                        // Publisher
-                        .requestMatchers("/api/publishers/**")
-                        .hasRole("PUBLISHER")
+                                                // Advertiser
+                                                .requestMatchers("/api/advertisers/**")
+                                                .hasRole("ADVERTISER")
 
-                        // All other endpoints
-                        .anyRequest().authenticated())
+                                                // Publisher
+                                                .requestMatchers("/api/publishers/**")
+                                                .hasRole("PUBLISHER")
 
-                // .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
-                // jwt.jwtAuthenticationConverter(
-                // jwtAuthenticationConverter)))
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/dashboard/publisher")
+                                                .hasRole("PUBLISHER")
 
-                .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint(authenticationEntryPoint)
-                        .accessDeniedHandler(accessDeniedHandler))
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .authenticationEntryPoint(authenticationEntryPoint)
-                        .jwt(jwt -> jwt
-                                .jwtAuthenticationConverter(jwtAuthenticationConverter)))
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/dashboard/advertiser")
+                                                .hasRole("ADVERTISER")
 
-                .build();
-    }
+                                                // All other endpoints
+                                                .anyRequest().authenticated())
 
-    @Bean
-    public AuthenticationManager authenticationManager(
-            UserDetailsService userDetailsService,
-            PasswordEncoder passwordEncoder) {
+                                // .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
+                                // jwt.jwtAuthenticationConverter(
+                                // jwtAuthenticationConverter)))
 
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+                                .exceptionHandling(exception -> exception
+                                                .authenticationEntryPoint(authenticationEntryPoint)
+                                                .accessDeniedHandler(accessDeniedHandler))
+                                .oauth2ResourceServer(oauth2 -> oauth2
+                                                .authenticationEntryPoint(authenticationEntryPoint)
+                                                .jwt(jwt -> jwt
+                                                                .jwtAuthenticationConverter(
+                                                                                jwtAuthenticationConverter)))
 
-        provider.setPasswordEncoder(passwordEncoder);
+                                .build();
+        }
 
-        return new ProviderManager(provider);
-    }
+        @Bean
+        public AuthenticationManager authenticationManager(
+                        UserDetailsService userDetailsService,
+                        PasswordEncoder passwordEncoder) {
+
+                DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+
+                provider.setPasswordEncoder(passwordEncoder);
+
+                return new ProviderManager(provider);
+        }
 }

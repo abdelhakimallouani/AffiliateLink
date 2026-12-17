@@ -12,6 +12,7 @@ import ma.youcode.affiliatelink.affiliate.exception.IncompatibleConversionExcept
 import ma.youcode.affiliatelink.affiliate.exception.InvalidRejectionReasonException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationAlreadyExistsException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationNotFoundException;
+import ma.youcode.affiliatelink.affiliate.exception.PostbackRateLimitException;
 import ma.youcode.affiliatelink.affiliate.exception.PublisherNotActiveException;
 import ma.youcode.affiliatelink.affiliate.exception.UnauthorizedCampaignAccessException;
 import ma.youcode.affiliatelink.common.exception.AccountNotActiveException;
@@ -20,6 +21,7 @@ import ma.youcode.affiliatelink.common.exception.InvalidCredentialsException;
 import ma.youcode.affiliatelink.common.exception.InvalidTokenException;
 import ma.youcode.affiliatelink.common.exception.ResourceNotFoundException;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import lombok.extern.slf4j.Slf4j;
@@ -232,6 +235,47 @@ public class GlobalExceptionHandler {
 
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(buildProblem(HttpStatus.BAD_REQUEST,
                                 "Invalid Rejection Reason", ex.getMessage(), request));
+        }
+
+        @ExceptionHandler(IllegalStateException.class)
+        public ResponseEntity<ProblemDetail> handleIllegalStateException(
+                        IllegalStateException ex, WebRequest request) {
+
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(buildProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Illegal State", ex.getMessage(),
+                                                request));
+        }
+
+        @ExceptionHandler(ResponseStatusException.class)
+        public ResponseEntity<ProblemDetail> handleResponseStatusException(
+                        ResponseStatusException ex) {
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                ex.getStatusCode(),
+                                ex.getReason() != null ? ex.getReason() : "Request failed");
+
+                problem.setTitle("Request Error");
+
+                return ResponseEntity
+                                .status(ex.getStatusCode())
+                                .body(problem);
+        }
+
+        @ExceptionHandler(PostbackRateLimitException.class)
+        public ResponseEntity<ProblemDetail> handlePostbackRateLimit(
+                        PostbackRateLimitException ex) {
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                HttpStatus.TOO_MANY_REQUESTS,
+                                ex.getMessage());
+
+                problem.setTitle("Too Many Requests");
+
+                return ResponseEntity
+                                .status(HttpStatus.TOO_MANY_REQUESTS)
+                                .header(
+                                                HttpHeaders.RETRY_AFTER,
+                                                String.valueOf(ex.getRetryAfterSeconds()))
+                                .body(problem);
         }
 
 }

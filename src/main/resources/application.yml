@@ -11,3 +11,8 @@ affiliate:
 # jwt:
 #   secret: "AffiliateLinkSecretKeyForDevelopmentOnly2026Secure"
 #   expiration: 900000
+  postback:
+    rate-limit:
+      enabled: true
+      limit: 5
+      window-seconds: 60

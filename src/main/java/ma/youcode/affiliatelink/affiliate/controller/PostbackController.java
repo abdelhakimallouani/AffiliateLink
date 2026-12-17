@@ -5,7 +5,11 @@ import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.affiliate.dto.request.PostbackRequest;
 import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResponse;
 import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResult;
+import ma.youcode.affiliatelink.affiliate.dto.response.RateLimitDecision;
+import ma.youcode.affiliatelink.affiliate.exception.PostbackRateLimitException;
 import ma.youcode.affiliatelink.affiliate.service.ConversionService;
+import ma.youcode.affiliatelink.affiliate.service.PostbackRateLimiter;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -18,12 +22,19 @@ import org.springframework.web.bind.annotation.*;
 public class PostbackController {
 
     private final ConversionService conversionService;
+    private final PostbackRateLimiter postbackRateLimiter;
 
     @PostMapping
     public ResponseEntity<PostbackResponse> declarePostback(@Valid @RequestBody PostbackRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
         Number profileIdClaim = jwt.getClaim("profileId");
+
+        RateLimitDecision decision = postbackRateLimiter.checkLimit(profileIdClaim);
+
+        if (!decision.allowed()) {
+            throw new PostbackRateLimitException(decision.retryAfterSeconds());
+        }
 
         System.out.println("JWT claims: " + jwt.getClaims().keySet());
         System.out.println("JWT subject: " + jwt.getSubject());
