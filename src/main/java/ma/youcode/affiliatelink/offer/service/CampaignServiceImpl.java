@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.affiliate.exception.CampaignNotFoundException;
 import ma.youcode.affiliatelink.common.exception.InvalidStatusExcetion;
 import ma.youcode.affiliatelink.common.exception.ResourceNotFoundException;
@@ -20,15 +21,16 @@ import ma.youcode.affiliatelink.offer.repository.CampaignRepository;
 import ma.youcode.affiliatelink.offer.repository.OfferRepository;
 
 @Service
+@RequiredArgsConstructor
 public class CampaignServiceImpl implements CampaignService {
     private final OfferRepository offerRepository;
     private final CampaignRepository campaignRepository;
     private final ApplicationEventPublisher eventPublisher;
 
-    public CampaignServiceImpl(OfferRepository offerRepository, CampaignRepository campaignRepository) {
-        this.offerRepository = offerRepository;
-        this.campaignRepository = campaignRepository;
-    }
+    // public CampaignServiceImpl(OfferRepository offerRepository, CampaignRepository campaignRepository) {
+    //     this.offerRepository = offerRepository;
+    //     this.campaignRepository = campaignRepository;
+    // }
 
     @Override
     @Transactional
@@ -107,17 +109,22 @@ public void pauseCampaign(Long campaignId) {
     );
 }
 
+@Override
 @Transactional
 public void pauseCampaignsByAdvertiser(Long advertiserId) {
 
-    // Recuperer les campagnes actives de cet annonceur
+    // 1. Recuperer les campagnes ACTIVE de l'annonceur
     List<Campaign> campaigns =
-            campaignRepository.findActiveCampaignsByAdvertiserId(advertiserId);
+            campaignRepository.findAllByOfferAdvertiserIdAndStatus(
+                    advertiserId,
+                    CampaignStatus.ACTIVE
+            );
 
-    // Suspendre chaque campagne et publier un evenement
+    // 2. Suspendre chaque campagne
     for (Campaign campaign : campaigns) {
         campaign.pause();
 
+        // 3. Publier l'evenement
         eventPublisher.publishEvent(
                 new CampaignPaused(campaign.getId())
         );

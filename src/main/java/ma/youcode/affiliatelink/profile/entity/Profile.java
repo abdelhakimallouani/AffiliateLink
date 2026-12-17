@@ -82,4 +82,8 @@ public abstract class Profile {
         this.passwordHash = passwordHash;
     }
 
+    public void suspend() {
+        this.status = ProfileStatus.SUSPENDED;
+    }
+
 }

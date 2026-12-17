@@ -2,26 +2,33 @@ package ma.youcode.affiliatelink.profile.service;
 
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.common.exception.EmailAlreadyUsedException;
 import ma.youcode.affiliatelink.common.exception.ResourceNotFoundException;
 import ma.youcode.affiliatelink.profile.dto.AdvertiserResponse;
 import ma.youcode.affiliatelink.profile.dto.CreateAdvertiserRequest;
 import ma.youcode.affiliatelink.profile.entity.Advertiser;
+import ma.youcode.affiliatelink.profile.entity.Profile;
+import ma.youcode.affiliatelink.profile.enums.ProfileStatus;
+import ma.youcode.affiliatelink.profile.event.AdvertiserSuspended;
 import ma.youcode.affiliatelink.profile.repository.AdvertiserRepository;
 import ma.youcode.affiliatelink.profile.repository.ProfileRepository;
 
 @Service
+@RequiredArgsConstructor
 public class AdvertiserServiceImpl implements AdvertiserService {
     private final ProfileRepository profileRepository;
     private final AdvertiserRepository advertiserRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public AdvertiserServiceImpl(ProfileRepository profileRepository, AdvertiserRepository advertiserRepository) {
-        this.profileRepository = profileRepository;
-        this.advertiserRepository = advertiserRepository;
-    }
+    // public AdvertiserServiceImpl(ProfileRepository profileRepository, AdvertiserRepository advertiserRepository) {
+    //     this.profileRepository = profileRepository;
+    //     this.advertiserRepository = advertiserRepository;
+    // }
 
     @Override
     @Transactional
@@ -83,6 +90,26 @@ public class AdvertiserServiceImpl implements AdvertiserService {
 
         return new AdvertiserResponse(saved.getId(), saved.getEmail(), saved.getStatus(), saved.getCompanyName(),
                 saved.getSector(), saved.getWebsite());
+    }
+
+    @Transactional
+    public void suspendAdvertiser(Long advertiserId) {
+
+        Profile profile = profileRepository.findById(advertiserId)
+                .orElseThrow(() -> new RuntimeException("Profile not found"));
+
+        // eviter de suspendre deux fois le même profil
+        if (profile.getStatus() == ProfileStatus.SUSPENDED) {
+            return;
+        }
+
+        // La methode suspend() est heritee de Profile
+        profile.suspend();
+
+        // Publier l'evenement uniquement si le profil est un Advertiser
+        if (profile instanceof Advertiser advertiser) {
+            eventPublisher.publishEvent(new AdvertiserSuspended(advertiser.getId()));
+        }
     }
 
 }
