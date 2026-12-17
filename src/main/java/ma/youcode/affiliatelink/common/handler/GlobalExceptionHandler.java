@@ -12,6 +12,7 @@ import ma.youcode.affiliatelink.affiliate.exception.IncompatibleConversionExcept
 import ma.youcode.affiliatelink.affiliate.exception.InvalidRejectionReasonException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationAlreadyExistsException;
 import ma.youcode.affiliatelink.affiliate.exception.ParticipationNotFoundException;
+import ma.youcode.affiliatelink.affiliate.exception.PostbackRateLimitException;
 import ma.youcode.affiliatelink.affiliate.exception.PublisherNotActiveException;
 import ma.youcode.affiliatelink.affiliate.exception.UnauthorizedCampaignAccessException;
 import ma.youcode.affiliatelink.common.exception.AccountNotActiveException;
@@ -20,6 +21,7 @@ import ma.youcode.affiliatelink.common.exception.InvalidCredentialsException;
 import ma.youcode.affiliatelink.common.exception.InvalidTokenException;
 import ma.youcode.affiliatelink.common.exception.ResourceNotFoundException;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -256,6 +258,23 @@ public class GlobalExceptionHandler {
 
                 return ResponseEntity
                                 .status(ex.getStatusCode())
+                                .body(problem);
+        }
+
+        @ExceptionHandler(PostbackRateLimitException.class)
+        public ResponseEntity<ProblemDetail> handlePostbackRateLimit(
+                        PostbackRateLimitException ex) {
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                HttpStatus.TOO_MANY_REQUESTS,
+                                ex.getMessage());
+
+                problem.setTitle("Too Many Requests");
+
+                return ResponseEntity
+                                .status(HttpStatus.TOO_MANY_REQUESTS)
+                                .header(
+                                                HttpHeaders.RETRY_AFTER,
+                                                String.valueOf(ex.getRetryAfterSeconds()))
                                 .body(problem);
         }
 
