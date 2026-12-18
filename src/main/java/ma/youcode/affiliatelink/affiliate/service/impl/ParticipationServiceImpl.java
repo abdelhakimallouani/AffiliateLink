@@ -130,4 +130,15 @@ public class ParticipationServiceImpl implements ParticipationService {
 
         return code;
     }
+
+    @Override
+    @Transactional
+    public void deactivateByCampaignId(Long campaignId) {
+
+        List<Participation> participations = participationRepository.findAllByCampaignIdAndActiveTrue(campaignId);
+
+        participations.forEach(Participation::deactivate);
+
+        participationRepository.saveAll(participations);
+    }
 }

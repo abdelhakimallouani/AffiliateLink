@@ -16,4 +16,8 @@ public interface CampaignService {
     List<CampaignResponse> getCampaigns(CampaignStatus status);
 
     void updateCampaignStatus(Long camId, UpdateCampaignStatusRequest request);
+
+    void pauseCampaign(Long campaignId);
+
+    void pauseCampaignsByAdvertiser(Long advertiserId);
 }

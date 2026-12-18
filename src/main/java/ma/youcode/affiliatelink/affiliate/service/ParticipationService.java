@@ -13,4 +13,6 @@ public interface ParticipationService {
     ParticipationResponse getParticipation(Long id, String email);
 
     void deactivateParticipation(Long id, String email);
+
+    void deactivateByCampaignId(Long campaignId);
 }

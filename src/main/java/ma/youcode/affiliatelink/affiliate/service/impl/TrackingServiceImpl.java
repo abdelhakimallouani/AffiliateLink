@@ -41,6 +41,11 @@ public class TrackingServiceImpl implements TrackingService {
                                 .filter(Participation::isActive)
                                 .orElseThrow(() -> new AffiliateLinkNotFoundException("Affiliate link not found"));
 
+                if (!participation.isActive()) {
+                        throw new AffiliateLinkNotFoundException(
+                                        "This affiliate link is no longer active");
+                }
+
                 CampaignTrackingInfo campaign = offerApi.getCampaignTrackingInfo(participation.getCampaignId())
                                 .filter(CampaignTrackingInfo::active)
                                 .orElseThrow(() -> new AffiliateLinkNotFoundException("Campaign is not available"));

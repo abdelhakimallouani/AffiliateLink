@@ -14,4 +14,6 @@ public interface AdvertiserService {
     AdvertiserResponse findAdvertiser(Long advId);
 
     AdvertiserResponse registerAdvertiser(CreateAdvertiserRequest request, String passwordHash);
+
+    void suspendAdvertiser(Long advertiserId);
 }
