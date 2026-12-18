@@ -1,0 +1,9 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/affiliatelink
+    username: root
+    password: ${DB_PASSWORD:20032014}
