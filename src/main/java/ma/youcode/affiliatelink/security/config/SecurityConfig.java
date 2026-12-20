@@ -81,6 +81,8 @@ public class SecurityConfig {
                                                                 "/actuator/health/**")
                                                 .permitAll()
 
+                                                .requestMatchers("/actuator/info").hasRole("ADMIN")
+
                                                 // All other endpoints
                                                 .anyRequest().authenticated())
 

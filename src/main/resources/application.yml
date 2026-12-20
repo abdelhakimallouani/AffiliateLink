@@ -43,10 +43,27 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,info
 
   endpoint:
     health:
       show-details: never
       probes:
         enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState
+  
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: AffiliateLink
+    description: Plateforme de gestion de campagnes d'affiliation
+    version: 1.0.0
+    contact: contact@exemple.com
+    developer: Equipe AffiliateLink
