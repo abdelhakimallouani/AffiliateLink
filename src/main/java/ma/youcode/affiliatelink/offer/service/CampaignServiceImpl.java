@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import ma.youcode.affiliatelink.common.exception.CampaignNotFoundException;
 import ma.youcode.affiliatelink.common.exception.InvalidStatusExcetion;
 import ma.youcode.affiliatelink.common.exception.ResourceNotFoundException;
@@ -20,6 +21,7 @@ import ma.youcode.affiliatelink.offer.event.CampaignPaused;
 import ma.youcode.affiliatelink.offer.repository.CampaignRepository;
 import ma.youcode.affiliatelink.offer.repository.OfferRepository;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CampaignServiceImpl implements CampaignService {
@@ -27,9 +29,10 @@ public class CampaignServiceImpl implements CampaignService {
     private final CampaignRepository campaignRepository;
     private final ApplicationEventPublisher eventPublisher;
 
-    // public CampaignServiceImpl(OfferRepository offerRepository, CampaignRepository campaignRepository) {
-    //     this.offerRepository = offerRepository;
-    //     this.campaignRepository = campaignRepository;
+    // public CampaignServiceImpl(OfferRepository offerRepository,
+    // CampaignRepository campaignRepository) {
+    // this.offerRepository = offerRepository;
+    // this.campaignRepository = campaignRepository;
     // }
 
     @Override
@@ -49,6 +52,11 @@ public class CampaignServiceImpl implements CampaignService {
         offer.addCampaign(campaign);
 
         Campaign saveCampaign = campaignRepository.save(campaign);
+
+        log.info(
+                "event=CAMPAIGN_CREATED campaignId={} status={}",
+                saveCampaign.getId(),
+                saveCampaign.getStatus());
 
         return new CampaignResponse(saveCampaign.getId(), offer.getId(), saveCampaign.getName(),
                 saveCampaign.getStartDate(), saveCampaign.getEndDate(), saveCampaign.getBudget(),
@@ -87,48 +95,68 @@ public class CampaignServiceImpl implements CampaignService {
         campaign.setStatus(newStatus);
 
         campaignRepository.save(campaign);
+
+        log.info(
+                "event=CAMPAIGN_STATUS_UPDATED campaignId={} status={}",
+                campaign.getId(),
+                newStatus);
+
     }
 
-@Override
-@Transactional
-public void pauseCampaign(Long campaignId) {
+    @Override
+    @Transactional
+    public void pauseCampaign(Long campaignId) {
 
-    Campaign campaign = campaignRepository.findById(campaignId)
-            .orElseThrow(() ->
-                    new CampaignNotFoundException("Campain not found" + campaignId));
+        Campaign campaign = campaignRepository.findById(campaignId)
+                .orElseThrow(() -> new CampaignNotFoundException("Campain not found" + campaignId));
 
-    // Une campagne dejà arrêtee ne genère pas un nouvel evenement.
-    if (campaign.getStatus() != CampaignStatus.ACTIVE) {
-        return;
-    }
+        // Une campagne dejà arrêtee ne genère pas un nouvel evenement.
+        if (campaign.getStatus() != CampaignStatus.ACTIVE) {
 
-    campaign.pause();
+            log.debug(
+                    "event=CAMPAIGN_PAUSE_SKIPPED campaignId={} currentStatus={}",
+                    campaignId,
+                    campaign.getStatus());
+            return;
+        }
 
-    eventPublisher.publishEvent(
-            new CampaignPaused(campaign.getId())
-    );
-}
-
-@Override
-@Transactional
-public void pauseCampaignsByAdvertiser(Long advertiserId) {
-
-    // 1. Recuperer les campagnes ACTIVE de l'annonceur
-    List<Campaign> campaigns =
-            campaignRepository.findAllByOfferAdvertiserIdAndStatus(
-                    advertiserId,
-                    CampaignStatus.ACTIVE
-            );
-
-    // 2. Suspendre chaque campagne
-    for (Campaign campaign : campaigns) {
         campaign.pause();
 
-        // 3. Publier l'evenement
         eventPublisher.publishEvent(
-                new CampaignPaused(campaign.getId())
-        );
+                new CampaignPaused(campaign.getId()));
+
+        log.warn(
+                "event=CAMPAIGN_AUTO_PAUSED campaignId={} reason=BUDGET_EXHAUSTED status={}",
+                campaign.getId(),
+                CampaignStatus.PAUSED);
     }
-}
+
+    @Override
+    @Transactional
+    public void pauseCampaignsByAdvertiser(Long advertiserId) {
+
+        // 1. Recuperer les campagnes ACTIVE de l'annonceur
+        List<Campaign> campaigns = campaignRepository.findAllByOfferAdvertiserIdAndStatus(
+                advertiserId,
+                CampaignStatus.ACTIVE);
+
+        // 2. Suspendre chaque campagne
+        for (Campaign campaign : campaigns) {
+            campaign.pause();
+
+            // 3. Publier l'evenement
+            eventPublisher.publishEvent(
+                    new CampaignPaused(campaign.getId()));
+
+            log.warn(
+                    "event=CAMPAIGN_AUTO_PAUSED campaignId={} reason=ADVERTISER_SUSPENDED status={}",
+                    campaign.getId(),
+                    CampaignStatus.PAUSED);
+        }
+
+        log.debug(
+                "event=ADVERTISER_CAMPAIGNS_PAUSE_COMPLETED pausedCampaignCount={}",
+                campaigns.size());
+    }
 
 }

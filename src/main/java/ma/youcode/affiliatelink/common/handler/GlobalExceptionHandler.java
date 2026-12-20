@@ -134,7 +134,11 @@ public class GlobalExceptionHandler {
                         Exception ex,
                         HttpServletRequest request) {
 
-                log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+                log.error(
+                                "event=INTERNAL_SERVER_ERROR method={} path={}",
+                                request.getMethod(),
+                                request.getRequestURI(),
+                                ex);
 
                 ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
 
@@ -245,6 +249,10 @@ public class GlobalExceptionHandler {
         @ExceptionHandler(IllegalStateException.class)
         public ResponseEntity<ProblemDetail> handleIllegalStateException(
                         IllegalStateException ex, WebRequest request) {
+
+                log.error(
+                                "event=INTERNAL_SERVER_ERROR reason=ILLEGAL_STATE",
+                                ex);
 
                 return ResponseEntity
                                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
