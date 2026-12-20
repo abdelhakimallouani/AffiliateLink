@@ -14,30 +14,24 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 @Slf4j
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
-    private final HandlerExceptionResolver resolver;
+        private final HandlerExceptionResolver resolver;
 
-    public RestAuthenticationEntryPoint(
-            @Qualifier("handlerExceptionResolver")
-            HandlerExceptionResolver resolver
-    ) {
-        this.resolver = resolver;
-    }
+        public RestAuthenticationEntryPoint(
+                        @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
+                this.resolver = resolver;
+        }
 
-    @Override
-    public void commence(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            AuthenticationException authException
-    ) {
-        log.warn("JWT authentication failed: {}", authException.getMessage());
-
-        resolver.resolveException(
-                request,
-                response,
-                null,
-                new InvalidTokenException(
-                        "JWT token is invalid, expired or modified."
-                )
-        );
-    }
+        @Override
+        public void commence(
+                        HttpServletRequest request,
+                        HttpServletResponse response,
+                        AuthenticationException authException) {
+                log.warn("event=AUTHENTICATION_FAILED");
+                resolver.resolveException(
+                                request,
+                                response,
+                                null,
+                                new InvalidTokenException(
+                                                "JWT token is invalid, expired or modified."));
+        }
 }
