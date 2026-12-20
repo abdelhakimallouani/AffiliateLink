@@ -22,94 +22,103 @@ import ma.youcode.affiliatelink.offer.service.CampaignService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class OfferCampaignIntegrationTest extends AbstractIntegrationTest {
 
-    @Autowired
-    private OfferService offerService;
+        @Autowired
+        private OfferService offerService;
 
-    @Autowired
-    private AdvertiserService advertiserService;
+        @Autowired
+        private AdvertiserService advertiserService;
 
-    @Autowired
-    private AdminProfileService adminProfileService;
+        @Autowired
+        private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private CampaignService campaignService;
+        @Autowired
+        private AdminProfileService adminProfileService;
 
-    @Autowired
-    private OfferRepository offerRepository;
+        @Autowired
+        private CampaignService campaignService;
 
-    @Autowired
-    private CampaignRepository campaignRepository;
+        @Autowired
+        private OfferRepository offerRepository;
 
-    @Test
-    @Transactional
-    void shouldCreateCampaignForExistingOffer() {
+        @Autowired
+        private CampaignRepository campaignRepository;
 
-        // ARRANGE
+        @Test
+        @Transactional
+        void shouldCreateCampaignForExistingOffer() {
 
-        // 1. Create Advertiser
+                // ARRANGE
 
-        CreateAdvertiserRequest advertiserRequest = new CreateAdvertiserRequest(
-                "campaign-test@test.com",
-                "Campaign Test Company",
-                "Technology",
-                "https://company.com");
+                // 1. Create Advertiser
 
-        AdvertiserResponse advertiser = advertiserService.createAdvertiser(advertiserRequest);
-        adminProfileService.updateProfileStatus(advertiser.id(), new UpdateProfileStatusRequest(ProfileStatus.ACTIVE));
+                String email = "campaign-" + UUID.randomUUID() + "@test.com";
 
-        // 2. Create Offer using the real advertiser ID
+                AdvertiserResponse advertiser = advertiserService.registerAdvertiser(
+                                new CreateAdvertiserRequest(
+                                                "advertiser@test.com",
+                                                "Test Company",
+                                                "Technology",
+                                                "https://company.com"),
+                                passwordEncoder.encode("TestPassword123!"));
+                adminProfileService.updateProfileStatus(advertiser.id(),
+                                new UpdateProfileStatusRequest(ProfileStatus.ACTIVE));
 
-        CreateOfferRequest offerRequest = new CreateOfferRequest(
-                advertiser.id(),
-                "Spring Boot Offer",
-                "Programming course",
-                "https://example.com",
-                Niche.TECH,
-                Set.of("Java", "Spring"));
+                // 2. Create Offer using the real advertiser ID
 
-        // ACT 1: Create Offer
+                CreateOfferRequest offerRequest = new CreateOfferRequest(
+                                advertiser.id(),
+                                "Spring Boot Offer",
+                                "Programming course",
+                                "https://example.com",
+                                Niche.TECH,
+                                Set.of("Java", "Spring"));
 
-        OfferResponse offer = offerService.craeteOffer(offerRequest);
+                // ACT 1: Create Offer
 
-        // ACT 2: Create Campaign
+                OfferResponse offer = offerService.craeteOffer(offerRequest);
 
-        CreateCampaignRequest campaignRequest = new CreateCampaignRequest(
-                "Summer Campaign",
-                LocalDateTime.now().plusDays(1),
-                LocalDateTime.now().plusDays(30),
-                new BigDecimal("1000.00"),
-                PayoutModel.CPC,
-                new BigDecimal("5.00"));
+                // ACT 2: Create Campaign
 
-        CampaignResponse campaign = campaignService.createCampaign(
-                offer.id(),
-                campaignRequest);
+                CreateCampaignRequest campaignRequest = new CreateCampaignRequest(
+                                "Summer Campaign",
+                                LocalDateTime.now().plusDays(1),
+                                LocalDateTime.now().plusDays(30),
+                                new BigDecimal("1000.00"),
+                                PayoutModel.CPC,
+                                new BigDecimal("5.00"));
 
-        // ASSERT
+                CampaignResponse campaign = campaignService.createCampaign(
+                                offer.id(),
+                                campaignRequest);
 
-        assertThat(offer).isNotNull();
-        assertThat(campaign).isNotNull();
+                // ASSERT
 
-        assertThat(campaign.id()).isNotNull();
+                assertThat(offer).isNotNull();
+                assertThat(campaign).isNotNull();
 
-        assertThat(campaignRepository.findById(campaign.id()))
-                .isPresent();
+                assertThat(campaign.id()).isNotNull();
 
-        assertThat(campaignRepository.findById(campaign.id()).get()
-                .getOffer().getId())
-                .isEqualTo(offer.id());
+                assertThat(campaignRepository.findById(campaign.id()))
+                                .isPresent();
 
-        assertThat(offerRepository.findById(offer.id()))
-                .isPresent();
-    }
+                assertThat(campaignRepository.findById(campaign.id()).get()
+                                .getOffer().getId())
+                                .isEqualTo(offer.id());
+
+                assertThat(offerRepository.findById(offer.id()))
+                                .isPresent();
+        }
 }

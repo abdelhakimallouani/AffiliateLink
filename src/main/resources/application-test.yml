@@ -1,0 +1,7 @@
+spring:
+  config:
+    activate:
+      on-profile: test
+  session:
+    jdbc:
+      cleanup-cron: "-" # Disable cleanup cron for tests

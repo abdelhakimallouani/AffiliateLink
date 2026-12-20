@@ -1,0 +1,1 @@
+ALTER TABLE profile_advertisers ADD COLUMN IF NOT EXISTS company_name VARCHAR(255);

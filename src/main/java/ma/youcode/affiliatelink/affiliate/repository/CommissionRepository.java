@@ -30,3 +30,4 @@ public interface CommissionRepository extends JpaRepository<Commission, Long> {
         WHERE c.id = :id
     """)
     Optional<Commission> findByIdForUpdate(@Param("id") Long id);
+}

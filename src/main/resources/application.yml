@@ -5,12 +5,34 @@ jwt:
 refresh-token:
   expiration: 604800000 # 7 jours
 
+spring:
+  application:
+    name: affiliatelink
+  config:
+      import: optional:file:.env[.properties]
+
+  profiles:
+    default: dev
+    
+  docker:
+    compose:
+      enabled: false
+
 affiliate:
   tracking:
     ip-hash-secret: ${AFFILIATE_IP_HASH_SECRET}
-# jwt:
-#   secret: "AffiliateLinkSecretKeyForDevelopmentOnly2026Secure"
-#   expiration: 900000
+# affiliate:
+#   tracking:
+#     ip-hash-secret: test-secret-for-tests-only
+
+  rules:
+    # Fenêtre d'attribution : 30 jours
+    attribution-window: 30d
+
+    # Délai entre deux clics facturables : 10 minutes
+    billable-click-interval: 10m
+    postbacks-per-minute: 5
+
   postback:
     rate-limit:
       enabled: true

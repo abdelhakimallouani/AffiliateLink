@@ -3,7 +3,7 @@ package ma.youcode.affiliatelink.affiliate.service.impl;
 import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.affiliate.dto.response.ParticipationResponse;
 import ma.youcode.affiliatelink.affiliate.entity.Participation;
-import ma.youcode.affiliatelink.affiliate.exception.*;
+import ma.youcode.affiliatelink.common.exception.*;
 import ma.youcode.affiliatelink.affiliate.mapper.ParticipationMapper;
 import ma.youcode.affiliatelink.affiliate.repository.ParticipationRepository;
 import ma.youcode.affiliatelink.affiliate.service.ParticipationService;

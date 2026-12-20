@@ -2,19 +2,19 @@ package ma.youcode.affiliatelink.common.handler;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
-import ma.youcode.affiliatelink.affiliate.exception.AffiliateLinkNotFoundException;
-import ma.youcode.affiliatelink.affiliate.exception.CampaignBudgetNotFoundException;
-import ma.youcode.affiliatelink.affiliate.exception.CampaignNotAvailableException;
-import ma.youcode.affiliatelink.affiliate.exception.CampaignNotFoundException;
-import ma.youcode.affiliatelink.affiliate.exception.CommissionAlreadyProcessedException;
-import ma.youcode.affiliatelink.affiliate.exception.CommissionNotFoundException;
-import ma.youcode.affiliatelink.affiliate.exception.IncompatibleConversionException;
-import ma.youcode.affiliatelink.affiliate.exception.InvalidRejectionReasonException;
-import ma.youcode.affiliatelink.affiliate.exception.ParticipationAlreadyExistsException;
-import ma.youcode.affiliatelink.affiliate.exception.ParticipationNotFoundException;
-import ma.youcode.affiliatelink.affiliate.exception.PostbackRateLimitException;
-import ma.youcode.affiliatelink.affiliate.exception.PublisherNotActiveException;
-import ma.youcode.affiliatelink.affiliate.exception.UnauthorizedCampaignAccessException;
+import ma.youcode.affiliatelink.common.exception.AffiliateLinkNotFoundException;
+import ma.youcode.affiliatelink.common.exception.CampaignBudgetNotFoundException;
+import ma.youcode.affiliatelink.common.exception.CampaignNotAvailableException;
+import ma.youcode.affiliatelink.common.exception.CampaignNotFoundException;
+import ma.youcode.affiliatelink.common.exception.CommissionAlreadyProcessedException;
+import ma.youcode.affiliatelink.common.exception.CommissionNotFoundException;
+import ma.youcode.affiliatelink.common.exception.IncompatibleConversionException;
+import ma.youcode.affiliatelink.common.exception.InvalidRejectionReasonException;
+import ma.youcode.affiliatelink.common.exception.ParticipationAlreadyExistsException;
+import ma.youcode.affiliatelink.common.exception.ParticipationNotFoundException;
+import ma.youcode.affiliatelink.common.exception.PostbackRateLimitException;
+import ma.youcode.affiliatelink.common.exception.PublisherNotActiveException;
+import ma.youcode.affiliatelink.common.exception.UnauthorizedCampaignAccessException;
 import ma.youcode.affiliatelink.common.exception.AccountNotActiveException;
 import ma.youcode.affiliatelink.common.exception.BusinessException;
 import ma.youcode.affiliatelink.common.exception.InvalidCredentialsException;
@@ -25,10 +25,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.reactive.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -36,6 +39,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.net.URI;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
@@ -276,6 +281,42 @@ public class GlobalExceptionHandler {
                                                 HttpHeaders.RETRY_AFTER,
                                                 String.valueOf(ex.getRetryAfterSeconds()))
                                 .body(problem);
+        }
+
+        // @ExceptionHandler(MethodArgumentNotValidException.class)
+        // public ResponseEntity<Map<String, Object>>
+        // handleValidation(MethodArgumentNotValidException ex) {
+        // Map<String, String> errors = new LinkedHashMap<>();
+        // ex.getBindingResult().getFieldErrors()
+        // .forEach(e -> errors.put(e.getField(), e.getDefaultMessage()));
+        // return ResponseEntity.badRequest().body(Map.of("status", 400, "errors",
+        // errors));
+        // }
+
+        // @ExceptionHandler({ MissingServletRequestParameterException.class,
+        // HttpMessageNotReadableException.class })
+        // public ResponseEntity<Map<String, Object>> handleBadRequest(Exception ex) {
+        // return ResponseEntity.badRequest().body(Map.of("status", 400, "message",
+        // ex.getMessage()));
+        // }
+
+        @ExceptionHandler(MissingServletRequestParameterException.class)
+        public ResponseEntity<Map<String, Object>> handleMissingParam(MissingServletRequestParameterException ex) {
+                return ResponseEntity.badRequest().body(Map.of(
+                                "status", 400,
+                                "message", "Missing required parameter: " + ex.getParameterName()));
+        }
+
+        @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+        public ResponseEntity<Map<String, Object>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+                return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                                .body(Map.of("status", 405, "message", ex.getMessage()));
+        }
+
+        @ExceptionHandler(NoResourceFoundException.class)
+        public ResponseEntity<Map<String, Object>> handleNoResource(NoResourceFoundException ex) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                .body(Map.of("status", 404, "message", ex.getMessage()));
         }
 
 }

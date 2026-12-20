@@ -1,0 +1,81 @@
+﻿
+src\main\java\ma\youcode\affiliatelink\affiliate\service\impl\DashboardServiceImpl.
+java:150:        return new AdvertiserDashboardResponse(billableClicks, 
+nonBillableClicks, conversions, pending, validated,
+src\main\java\ma\youcode\affiliatelink\offer\service\OfferApiImpl.java:71:         
+                       .map(campaign -> new AdvertiserCampaignInfo(
+src\main\java\ma\youcode\affiliatelink\profile\api\ProfileApi.java:6:import 
+ma.youcode.affiliatelink.profile.dto.CreateAdvertiserRequest;
+src\main\java\ma\youcode\affiliatelink\profile\api\ProfileApi.java:17:    
+AdvertiserResponse registerAdvertiser(CreateAdvertiserRequest request, String 
+passwordHash);
+src\main\java\ma\youcode\affiliatelink\profile\config\AdminInitializer.java:39:    
+                passwordEncoder.encode(adminPassword));
+src\main\java\ma\youcode\affiliatelink\profile\config\AdminInitializer.java:57:    
+                    passwordEncoder.encode(adminPassword));
+src\main\java\ma\youcode\affiliatelink\profile\controller\AdvertiserController.java
+:16:import ma.youcode.affiliatelink.profile.dto.CreateAdvertiserRequest;
+src\main\java\ma\youcode\affiliatelink\profile\controller\AdvertiserController.java
+:30:    // public AdvertiserResponse addAdvertiser(@Valid @RequestBody 
+CreateAdvertiserRequest req) {
+src\main\java\ma\youcode\affiliatelink\profile\controller\AdvertiserController.java
+:31:    //     AdvertiserResponse advResponse = 
+advertiserService.createAdvertiser(req);
+src\main\java\ma\youcode\affiliatelink\profile\dto\CreateAdvertiserRequest.java:7:p
+ublic record CreateAdvertiserRequest(
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserService.java:6:imp
+ort ma.youcode.affiliatelink.profile.dto.CreateAdvertiserRequest;
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserService.java:10:  
+  AdvertiserResponse createAdvertiser(CreateAdvertiserRequest request);
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserService.java:16:  
+  AdvertiserResponse registerAdvertiser(CreateAdvertiserRequest request, String 
+passwordHash);
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:1
+3:import ma.youcode.affiliatelink.profile.dto.CreateAdvertiserRequest;
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:3
+5:    public AdvertiserResponse createAdvertiser(CreateAdvertiserRequest req) {
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:4
+2:        Advertiser advertiser = new Advertiser(email, req.companyName(), 
+req.sector().trim(), req.website().trim());
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:4
+7:            AdvertiserResponse advRespense = new AdvertiserResponse(adv.getId(), 
+adv.getEmail(), adv.getStatus(),
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:5
+8:                .map(a -> new AdvertiserResponse(a.getId(), a.getEmail(), 
+a.getStatus(), a.getCompanyName(),
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:7
+2:        return new AdvertiserResponse(advResponse.getId(), 
+advResponse.getEmail(), advResponse.getStatus(),
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:7
+8:    public AdvertiserResponse registerAdvertiser(CreateAdvertiserRequest req, 
+String passwordHash) {
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:8
+6:        Advertiser advertiser = new Advertiser(email, passwordHash, 
+req.companyName().trim(), req.sector().trim(),
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:9
+1:        return new AdvertiserResponse(saved.getId(), saved.getEmail(), 
+saved.getStatus(), saved.getCompanyName(),
+src\main\java\ma\youcode\affiliatelink\profile\service\AdvertiserServiceImpl.java:1
+11:            eventPublisher.publishEvent(new 
+AdvertiserSuspended(advertiser.getId()));
+src\main\java\ma\youcode\affiliatelink\profile\service\ProfileApiImpl.java:16:impor
+t ma.youcode.affiliatelink.profile.dto.CreateAdvertiserRequest;
+src\main\java\ma\youcode\affiliatelink\profile\service\ProfileApiImpl.java:38:     
+           .map(advertiser -> new AdvertiserAvailability(true, 
+advertiser.getStatus() == ProfileStatus.ACTIVE))
+src\main\java\ma\youcode\affiliatelink\profile\service\ProfileApiImpl.java:39:     
+           .orElse(new AdvertiserAvailability(false, false));
+src\main\java\ma\youcode\affiliatelink\profile\service\ProfileApiImpl.java:51:    
+public AdvertiserResponse registerAdvertiser(CreateAdvertiserRequest request, 
+String passwordHash) {
+src\main\java\ma\youcode\affiliatelink\security\service\impl\AuthServiceImpl.java:7
+:import ma.youcode.affiliatelink.profile.dto.CreateAdvertiserRequest;
+src\main\java\ma\youcode\affiliatelink\security\service\impl\AuthServiceImpl.java:2
+9:        String passwordHash = passwordEncoder.encode(request.password());
+src\main\java\ma\youcode\affiliatelink\security\service\impl\AuthServiceImpl.java:4
+0:        String passwordHash = passwordEncoder.encode(request.password());
+src\main\java\ma\youcode\affiliatelink\security\service\impl\AuthServiceImpl.java:4
+2:        CreateAdvertiserRequest profileRequest = new 
+CreateAdvertiserRequest(request.email(), request.companyName(),
+
+

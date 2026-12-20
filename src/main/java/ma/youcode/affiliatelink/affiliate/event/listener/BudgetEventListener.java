@@ -2,7 +2,7 @@
 package ma.youcode.affiliatelink.affiliate.event.listener;
 
 import lombok.extern.slf4j.Slf4j;
-import ma.youcode.affiliatelink.affiliate.event.BudgetEpuise;
+import ma.youcode.affiliatelink.common.event.BudgetEpuise;
 import ma.youcode.affiliatelink.affiliate.event.BudgetMisAJour;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;

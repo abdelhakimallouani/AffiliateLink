@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.affiliate.dto.response.ClickRedirect;
 import ma.youcode.affiliatelink.affiliate.entity.Click;
 import ma.youcode.affiliatelink.affiliate.entity.Participation;
-import ma.youcode.affiliatelink.affiliate.exception.AffiliateLinkNotFoundException;
+import ma.youcode.affiliatelink.common.exception.AffiliateLinkNotFoundException;
 import ma.youcode.affiliatelink.affiliate.repository.ClickRepository;
 import ma.youcode.affiliatelink.affiliate.repository.ParticipationRepository;
 import ma.youcode.affiliatelink.affiliate.service.CommissionService;
