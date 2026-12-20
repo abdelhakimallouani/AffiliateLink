@@ -15,7 +15,9 @@ import ma.youcode.affiliatelink.profile.service.AdvertiserService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Set;
 
@@ -23,57 +25,67 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ProfileOfferIntegrationTest extends AbstractIntegrationTest {
 
-    @Autowired
-    private AdvertiserService advertiserService;
-    @Autowired
-    private AdminProfileService adminProfileService;
+        @Autowired
+        private AdvertiserService advertiserService;
 
-    @Autowired
-    private OfferService offerService;
+        @Autowired
+        private PasswordEncoder passwordEncoder;
+        @Autowired
+        private AdminProfileService adminProfileService;
 
-    @Autowired
-    private OfferRepository offerRepository;
+        @Autowired
+        private OfferService offerService;
 
-    @Test
-    @Transactional
-    void shouldCreateOfferForExistingAdvertiser() {
+        @Autowired
+        private OfferRepository offerRepository;
 
-        // ARRANGE
+        @Test
+        @Transactional
+        void shouldCreateOfferForExistingAdvertiser() {
 
-        CreateAdvertiserRequest advertiserRequest = new CreateAdvertiserRequest(
-                "advertiser@test.com",
-                "Test Company",
-                "Technology",
-                "https://company.com");
+                // ARRANGE
 
-        // ACT 1: Create Advertiser
+                CreateAdvertiserRequest advertiserRequest = new CreateAdvertiserRequest(
+                                "advertiser@test.com",
+                                "Test Company",
+                                "Technology",
+                                "https://company.com");
 
-        AdvertiserResponse advertiser = advertiserService.createAdvertiser(advertiserRequest);
-        adminProfileService.updateProfileStatus(advertiser.id(), new UpdateProfileStatusRequest(ProfileStatus.ACTIVE));
+                // ACT 1: Create Advertiser
 
-        // ACT 2: Create Offer
+                AdvertiserResponse advertiser = advertiserService.registerAdvertiser(
+                                new CreateAdvertiserRequest(
+                                                "advertiser@test.com",
+                                                "Test Company",
+                                                "Technology",
+                                                "https://company.com"),
+                                passwordEncoder.encode("TestPassword123!"));
+                adminProfileService.updateProfileStatus(advertiser.id(),
+                                new UpdateProfileStatusRequest(ProfileStatus.ACTIVE));
 
-        CreateOfferRequest offerRequest = new CreateOfferRequest(
-                advertiser.id(),
-                "Java Spring Boot Course",
-                "Learn Spring Boot development",
-                "https://example.com/course",
-                Niche.TECH,
-                Set.of("Java", "Spring Boot"));
+                // ACT 2: Create Offer
 
-        OfferResponse offer = offerService.craeteOffer(offerRequest);
+                CreateOfferRequest offerRequest = new CreateOfferRequest(
+                                advertiser.id(),
+                                "Java Spring Boot Course",
+                                "Learn Spring Boot development",
+                                "https://example.com/course",
+                                Niche.TECH,
+                                Set.of("Java", "Spring Boot"));
 
-        // ASSERT
+                OfferResponse offer = offerService.craeteOffer(offerRequest);
 
-        assertThat(advertiser).isNotNull();
-        assertThat(offer).isNotNull();
+                // ASSERT
 
-        assertThat(offer.id()).isNotNull();
+                assertThat(advertiser).isNotNull();
+                assertThat(offer).isNotNull();
 
-        assertThat(offerRepository.findById(offer.id()))
-                .isPresent();
+                assertThat(offer.id()).isNotNull();
 
-        assertThat(offer.advertiserId())
-                .isEqualTo(advertiser.id());
-    }
+                assertThat(offerRepository.findById(offer.id()))
+                                .isPresent();
+
+                assertThat(offer.advertiserId())
+                                .isEqualTo(advertiser.id());
+        }
 }

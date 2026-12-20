@@ -2,7 +2,7 @@
     allowedDependencies = {
         "profile :: api",
         "profile :: events",
-        "affiliate :: events",
+        "common :: events",
         "common :: exceptions"
     }
 )

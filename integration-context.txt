@@ -1,0 +1,230 @@
+﻿
+========== src/test/java/ma/youcode/affiliatelink/integration/AbstractIntegrationTest.java ==========
+package ma.youcode.affiliatelink.integration;
+
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.ActiveProfiles;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest
+@Testcontainers
+@ActiveProfiles("test")
+public abstract class AbstractIntegrationTest {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
+}
+
+
+========== FICHIER INTROUVABLE : src/main/java/ma/youcode/affiliatelink/profile/service/impl/AdvertiserServiceImpl.java ==========
+
+========== src/main/java/ma/youcode/affiliatelink/profile/dto/CreateAdvertiserRequest.java ==========
+package ma.youcode.affiliatelink.profile.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record CreateAdvertiserRequest(
+
+        @NotBlank @Email @Size(max = 255) String email,
+
+        @NotBlank @Size(max = 150) String companyName,
+
+        @NotBlank @Size(max = 100) String sector,
+
+        @Size(max = 255) String website
+
+) {
+}
+
+
+========== src/main/java/ma/youcode/affiliatelink/profile/entity/Profile.java ==========
+package ma.youcode.affiliatelink.profile.entity;
+
+import ma.youcode.affiliatelink.profile.enums.ProfileStatus;
+import ma.youcode.affiliatelink.profile.enums.Role;
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "profile_profiles")
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class Profile {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ProfileStatus status = ProfileStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
+    @Column(name = "token_version", nullable = false)
+    private Integer tokenVersion = 0;
+
+    protected Profile() {
+    }
+
+    protected Profile(String email) {
+        this.email = email;
+        this.status = ProfileStatus.PENDING;
+    }
+
+    protected Profile(String email, String passwordHash, Role role) {
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role;
+        this.status = ProfileStatus.PENDING;
+        this.tokenVersion = 0;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public ProfileStatus getStatus() {
+        return status;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public Integer getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setStatus(ProfileStatus status) {
+        this.status = status;
+
+        if (status == ProfileStatus.SUSPENDED) {
+            this.tokenVersion++;
+        }
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public void suspend() {
+        this.status = ProfileStatus.SUSPENDED;
+    }
+
+}
+
+
+========== src/main/java/ma/youcode/affiliatelink/profile/entity/Advertiser.java ==========
+package ma.youcode.affiliatelink.profile.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Table;
+import ma.youcode.affiliatelink.profile.enums.Role;
+
+@Entity
+@Table(name = "profile_advertisers")
+@PrimaryKeyJoinColumn(name = "profile_id")
+public class Advertiser extends Profile {
+
+    @Column(name = "company_name", nullable = false)
+    private String companyName;
+
+    @Column(nullable = false)
+    private String sector;
+
+    @Column(length = 255)
+    private String website;
+
+    protected Advertiser() {
+    }
+
+    public Advertiser(String email, String companyName,
+            String sector, String website) {
+        super(email);
+        this.companyName = companyName;
+        this.sector = sector;
+        this.website = website;
+    }
+
+    public Advertiser(
+            String email,
+            String passwordHash,
+            String companyName,
+            String sector,
+            String website) {
+
+        super(email, passwordHash, Role.ADVERTISER);
+
+        this.companyName = companyName;
+        this.sector = sector;
+        this.website = website;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public String getSector() {
+        return sector;
+    }
+
+    public String getWebsite() {
+        return website;
+    }
+}
+
+
+========== src/main/java/ma/youcode/affiliatelink/profile/repository/ProfileRepository.java ==========
+package ma.youcode.affiliatelink.profile.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import ma.youcode.affiliatelink.profile.entity.Profile;
+
+public interface ProfileRepository extends JpaRepository<Profile, Long> {
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    Optional<Profile> findByEmail(String email);
+
+    Optional<Profile> findByEmailIgnoreCase(String email);
+}
+
+
+========== FICHIER INTROUVABLE : src/main/java/ma/youcode/affiliatelink/profile/service/impl/AdminProfileServiceImpl.java ==========
+
+========== FICHIER INTROUVABLE : src/test/resources/application-test.yml ==========
+
+========== src/main/resources/application-test.yml ==========
+spring:
+  config:
+    activate:
+      on-profile: test
+  session:
+    jdbc:
+      cleanup-cron: "-" # Disable cleanup cron for tests

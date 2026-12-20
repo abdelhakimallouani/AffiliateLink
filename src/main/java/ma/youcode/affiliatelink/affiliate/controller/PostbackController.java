@@ -6,7 +6,7 @@ import ma.youcode.affiliatelink.affiliate.dto.request.PostbackRequest;
 import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResponse;
 import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResult;
 import ma.youcode.affiliatelink.affiliate.dto.response.RateLimitDecision;
-import ma.youcode.affiliatelink.affiliate.exception.PostbackRateLimitException;
+import ma.youcode.affiliatelink.common.exception.PostbackRateLimitException;
 import ma.youcode.affiliatelink.affiliate.service.ConversionService;
 import ma.youcode.affiliatelink.affiliate.service.PostbackRateLimiter;
 

@@ -8,6 +8,8 @@ refresh-token:
 spring:
   application:
     name: affiliatelink
+  config:
+      import: optional:file:.env[.properties]
 
   profiles:
     default: dev
@@ -16,15 +18,13 @@ spring:
     compose:
       enabled: false
 
-# affiliate:
-#   tracking:
-#     ip-hash-secret: ${AFFILIATE_IP_HASH_SECRET}
 affiliate:
   tracking:
-    ip-hash-secret: test-secret-for-tests-only
-# jwt:
-#   secret: "AffiliateLinkSecretKeyForDevelopmentOnly2026Secure"
-#   expiration: 900000
+    ip-hash-secret: ${AFFILIATE_IP_HASH_SECRET}
+# affiliate:
+#   tracking:
+#     ip-hash-secret: test-secret-for-tests-only
+
   rules:
     # Fenêtre d'attribution : 30 jours
     attribution-window: 30d

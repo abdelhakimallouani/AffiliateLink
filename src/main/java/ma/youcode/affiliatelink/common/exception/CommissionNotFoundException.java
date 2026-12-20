@@ -1,4 +1,4 @@
-package ma.youcode.affiliatelink.affiliate.exception;
+package ma.youcode.affiliatelink.common.exception;
 
 public class CommissionNotFoundException extends RuntimeException {
 

@@ -2,9 +2,9 @@ package ma.youcode.affiliatelink.affiliate.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.affiliate.entity.CampaignBudget;
-import ma.youcode.affiliatelink.affiliate.event.BudgetEpuise;
+import ma.youcode.affiliatelink.common.event.BudgetEpuise;
 import ma.youcode.affiliatelink.affiliate.event.BudgetMisAJour;
-import ma.youcode.affiliatelink.affiliate.exception.CampaignBudgetNotFoundException;
+import ma.youcode.affiliatelink.common.exception.CampaignBudgetNotFoundException;
 import ma.youcode.affiliatelink.affiliate.repository.CampaignBudgetRepository;
 import ma.youcode.affiliatelink.affiliate.service.BudgetService;
 import ma.youcode.affiliatelink.offer.api.OfferApi;

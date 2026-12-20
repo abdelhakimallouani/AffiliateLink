@@ -7,7 +7,7 @@ import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResult;
 import ma.youcode.affiliatelink.affiliate.entity.Click;
 import ma.youcode.affiliatelink.affiliate.entity.Conversion;
 import ma.youcode.affiliatelink.affiliate.enums.ConversionType;
-import ma.youcode.affiliatelink.affiliate.exception.IncompatibleConversionException;
+import ma.youcode.affiliatelink.common.exception.IncompatibleConversionException;
 import ma.youcode.affiliatelink.affiliate.repository.ClickRepository;
 import ma.youcode.affiliatelink.affiliate.repository.ConversionRepository;
 import ma.youcode.affiliatelink.affiliate.service.CommissionService;

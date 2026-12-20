@@ -2,7 +2,7 @@
 package ma.youcode.affiliatelink.offer.event.listener;
 
 import lombok.RequiredArgsConstructor;
-import ma.youcode.affiliatelink.affiliate.event.BudgetEpuise;
+import ma.youcode.affiliatelink.common.event.BudgetEpuise;
 import ma.youcode.affiliatelink.offer.service.CampaignService;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
