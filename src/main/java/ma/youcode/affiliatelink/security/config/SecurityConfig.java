@@ -76,6 +76,11 @@ public class SecurityConfig {
                                                                 "/api/v1/dashboard/advertiser")
                                                 .hasRole("ADVERTISER")
 
+                                                .requestMatchers(
+                                                                "/actuator/health",
+                                                                "/actuator/health/**")
+                                                .permitAll()
+
                                                 // All other endpoints
                                                 .anyRequest().authenticated())
 

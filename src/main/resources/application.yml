@@ -38,3 +38,15 @@ affiliate:
       enabled: true
       limit: 5
       window-seconds: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
