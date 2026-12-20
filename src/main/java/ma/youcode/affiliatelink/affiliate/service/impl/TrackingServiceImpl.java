@@ -19,7 +19,10 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TrackingServiceImpl implements TrackingService {
@@ -60,6 +63,8 @@ public class TrackingServiceImpl implements TrackingService {
                 Click click = new Click(participation, ipHash, billable);
 
                 Click savedClick = clickRepository.save(click);
+
+                log.info("event=CLICK_TRACKED billable={}", billable);
 
                 // commission uniquement pour les clics CPC facturables
                 if (billable && "CPC".equals(campaign.remunerationModel())) {

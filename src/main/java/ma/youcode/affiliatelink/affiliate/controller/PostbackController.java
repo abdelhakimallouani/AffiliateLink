@@ -2,6 +2,7 @@ package ma.youcode.affiliatelink.affiliate.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import ma.youcode.affiliatelink.affiliate.dto.request.PostbackRequest;
 import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResponse;
 import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResult;
@@ -16,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j 
 @RestController
 @RequestMapping("/api/postbacks")
 @RequiredArgsConstructor
@@ -33,6 +35,8 @@ public class PostbackController {
         RateLimitDecision decision = postbackRateLimiter.checkLimit(profileIdClaim);
 
         if (!decision.allowed()) {
+            log.warn("event=POSTBACK_REJECTED reason=RATE_LIMIT_EXCEEDED");
+
             throw new PostbackRateLimitException(decision.retryAfterSeconds());
         }
 
