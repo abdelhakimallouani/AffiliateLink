@@ -78,7 +78,9 @@ public class SecurityConfig {
 
                                                 .requestMatchers(
                                                                 "/actuator/health",
-                                                                "/actuator/health/**")
+                                                                "/actuator/health/**",
+                                                                "/actuator/metrics",
+                                                                "/actuator/metrics/**")
                                                 .permitAll()
 
                                                 .requestMatchers("/actuator/info").hasRole("ADMIN")

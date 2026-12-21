@@ -1,4 +1,4 @@
-package ma.youcode.affiliatelink.affiliate.enums;
+package ma.youcode.affiliatelink.common.enums;
 
 public enum PostbackRejectionReason {
 
