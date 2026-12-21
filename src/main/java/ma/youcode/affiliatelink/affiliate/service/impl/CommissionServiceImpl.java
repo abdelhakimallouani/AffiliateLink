@@ -22,6 +22,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import io.micrometer.core.instrument.MeterRegistry;
+import ma.youcode.affiliatelink.offer.enums.PayoutModel;
 
 import java.math.BigDecimal;
 
@@ -33,6 +35,7 @@ public class CommissionServiceImpl implements CommissionService {
     private final CommissionRepository commissionRepository;
     private final BudgetService budgetService;
     private final OfferApi offerApi;
+    private final MeterRegistry meterRegistry;
 
     @Override
     @Transactional
@@ -54,6 +57,8 @@ public class CommissionServiceImpl implements CommissionService {
         Commission commission = new Commission(campaignId, conversion, null, amount, CommissionStatus.EN_ATTENTE);
 
         commissionRepository.save(commission);
+
+        incrementCommissionMetric(campaignId);
 
         log.info("event=COMMISSION_CREATED commissionId={} campaignId={} amount={} status={}", commission.getId(),
                 campaignId, amount, CommissionStatus.EN_ATTENTE);
@@ -89,6 +94,8 @@ public class CommissionServiceImpl implements CommissionService {
 
         commissionRepository.save(commission);
 
+        incrementCommissionMetric(campaignId);
+
         log.info(
                 "event=COMMISSION_CREATED commissionId={} campaignId={} amount={} status={}",
                 commission.getId(),
@@ -112,6 +119,11 @@ public class CommissionServiceImpl implements CommissionService {
         verifyPendingStatus(commission);
 
         commission.setStatus(CommissionStatus.VALIDEE);
+
+        meterRegistry.counter(
+                "affiliate.commissions.decisions",
+                "decision",
+                "validee").increment();
 
         log.info(
                 "event=COMMISSION_VALIDATED commissionId={} campaignId={} status={}",
@@ -140,6 +152,11 @@ public class CommissionServiceImpl implements CommissionService {
 
         commission.setStatus(CommissionStatus.REFUSEE);
         commission.setRejectionReason(reason.trim());
+
+        meterRegistry.counter(
+                "affiliate.commissions.decisions",
+                "decision",
+                "refusee").increment();
 
         log.warn(
                 "event=COMMISSION_REJECTED commissionId={} campaignId={} status={}",
@@ -180,5 +197,22 @@ public class CommissionServiceImpl implements CommissionService {
         verifyCampaignOwnership(commission, advertiserId);
 
         return CommissionResponse.from(commission);
+    }
+
+    private void incrementCommissionMetric(Long campaignId) {
+
+        CampaignPostbackInfo campaign = offerApi.getCampaignPostbackInfo(campaignId)
+                .orElseThrow(() -> new CampaignNotFoundException(
+                        "Campaign not found with id: " + campaignId));
+
+        String modele = switch (campaign.remunerationModel()) {
+            case "CPC" -> "CPC";
+            case "CPL" -> "CPL";
+            case "CPA", "CPA_FIXED", "CPA_PERCENT" -> "CPA";
+            default -> throw new IllegalArgumentException(
+                    "Unsupported remuneration model: " + campaign.remunerationModel());
+        };
+
+        meterRegistry.counter("affiliate.commissions", "modele", modele).increment();
     }
 }

@@ -38,8 +38,7 @@ public class ConversionServiceImpl implements ConversionService {
     @Transactional
     public PostbackResult declareConversion(
             Long advertiserId,
-            PostbackRequest request
-    ) {
+            PostbackRequest request) {
         var existing = conversionRepository
                 .findByAdvertiserIdAndOrderId(advertiserId, request.orderId());
 
@@ -48,16 +47,14 @@ public class ConversionServiceImpl implements ConversionService {
 
             return new PostbackResult(
                     PostbackResponse.from(existing.get()),
-                    true
-            );
+                    true);
         }
 
         Click click = clickRepository.findById(request.clickId())
                 .orElseThrow(() -> rejected(
                         HttpStatus.NOT_FOUND,
                         PostbackRejectionReason.CLIC_INCONNU,
-                        "Click not found"
-                ));
+                        "Click not found"));
 
         Long campaignId = click.getParticipation().getCampaignId();
 
@@ -66,63 +63,54 @@ public class ConversionServiceImpl implements ConversionService {
                 .orElseThrow(() -> rejected(
                         HttpStatus.NOT_FOUND,
                         PostbackRejectionReason.AUCUNE,
-                        "Campaign not found"
-                ));
+                        "Campaign not found"));
 
         if (!campaign.advertiserId().equals(advertiserId)) {
             throw rejected(
                     HttpStatus.FORBIDDEN,
                     PostbackRejectionReason.AUTRE_MARQUE,
-                    "This click does not belong to your campaigns"
-            );
+                    "This click does not belong to your campaigns");
         }
 
-        LocalDateTime attributionLimit =
-                LocalDateTime.now().minusDays(ATTRIBUTION_WINDOW_DAYS);
+        LocalDateTime attributionLimit = LocalDateTime.now().minusDays(ATTRIBUTION_WINDOW_DAYS);
 
         if (click.getCreatedAt().isBefore(attributionLimit)) {
             throw rejected(
                     HttpStatus.CONFLICT,
                     PostbackRejectionReason.FENETRE_DEPASSEE,
-                    "The attribution window has expired"
-            );
+                    "The attribution window has expired");
         }
 
         validateRemunerationModel(
                 campaign.remunerationModel(),
-                request.type()
-        );
+                request.type());
 
         Conversion conversion = new Conversion(
                 click,
                 advertiserId,
                 request.orderId(),
-                request.type()
-        );
+                request.type());
 
         Conversion saved = conversionRepository.save(conversion);
 
         commissionService.createForConversion(
                 saved,
                 campaignId,
-                campaign.commissionAmount()
-        );
+                campaign.commissionAmount());
 
         log.info("event=POSTBACK_ACCEPTED");
 
         return new PostbackResult(
                 PostbackResponse.from(saved),
-                false
-        );
+                false);
     }
 
     private void validateRemunerationModel(
             String remunerationModel,
-            ConversionType conversionType
-    ) {
+            ConversionType conversionType) {
         boolean compatible = switch (remunerationModel) {
             case "CPL" -> conversionType == ConversionType.INSCRIPTION;
-            case "CPA" -> conversionType == ConversionType.VENTE;
+            case "CPA", "CPA_FIXED", "CPA_PERCENT" ->conversionType == ConversionType.VENTE;
             default -> false;
         };
 
@@ -130,16 +118,14 @@ public class ConversionServiceImpl implements ConversionService {
             throw rejected(
                     HttpStatus.CONFLICT,
                     PostbackRejectionReason.TYPE_INCOMPATIBLE,
-                    "Conversion type is incompatible with remuneration model"
-            );
+                    "Conversion type is incompatible with remuneration model");
         }
     }
 
     private PostbackRejectedException rejected(
             HttpStatus status,
             PostbackRejectionReason reason,
-            String message
-    ) {
+            String message) {
         log.warn("event=POSTBACK_REJECTED reason={}", reason);
 
         return new PostbackRejectedException(status, reason, message);

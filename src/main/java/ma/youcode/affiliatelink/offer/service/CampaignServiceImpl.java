@@ -21,6 +21,8 @@ import ma.youcode.affiliatelink.offer.event.CampaignPaused;
 import ma.youcode.affiliatelink.offer.repository.CampaignRepository;
 import ma.youcode.affiliatelink.offer.repository.OfferRepository;
 
+import io.micrometer.core.instrument.MeterRegistry;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -28,6 +30,7 @@ public class CampaignServiceImpl implements CampaignService {
     private final OfferRepository offerRepository;
     private final CampaignRepository campaignRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final MeterRegistry meterRegistry;
 
     // public CampaignServiceImpl(OfferRepository offerRepository,
     // CampaignRepository campaignRepository) {
@@ -122,6 +125,11 @@ public class CampaignServiceImpl implements CampaignService {
 
         campaign.pause();
 
+        meterRegistry.counter(
+                "affiliate.campagnes.pauses",
+                "cause",
+                "budget_epuise").increment();
+
         eventPublisher.publishEvent(
                 new CampaignPaused(campaign.getId()));
 
@@ -143,6 +151,11 @@ public class CampaignServiceImpl implements CampaignService {
         // 2. Suspendre chaque campagne
         for (Campaign campaign : campaigns) {
             campaign.pause();
+
+            meterRegistry.counter(
+                    "affiliate.campagnes.pauses",
+                    "cause",
+                    "advertiser_suspendu").increment();
 
             // 3. Publier l'evenement
             eventPublisher.publishEvent(
