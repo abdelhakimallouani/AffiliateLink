@@ -60,6 +60,10 @@ management:
     env:
       enabled: true
 
+  tracing:
+    sampling:
+      probability: 1.0
+
 info:
   app:
     name: AffiliateLink
