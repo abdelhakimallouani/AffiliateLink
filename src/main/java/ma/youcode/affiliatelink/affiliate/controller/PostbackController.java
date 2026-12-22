@@ -20,6 +20,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationRegistry;
 
 @Slf4j
 @RestController
@@ -30,21 +32,37 @@ public class PostbackController {
     private final ConversionService conversionService;
     private final PostbackRateLimiter postbackRateLimiter;
     private final MeterRegistry meterRegistry;
+    private final ObservationRegistry observationRegistry;
 
     @PostMapping
     public ResponseEntity<PostbackResponse> declarePostback(
             @Valid @RequestBody PostbackRequest request,
             @AuthenticationPrincipal Jwt jwt) {
+
         Timer.Sample sample = Timer.start(meterRegistry);
 
         String resultat = "refuse";
         String raison = PostbackRejectionReason.AUCUNE.name();
 
-        try {
+        Observation observation = Observation
+                .createNotStarted("affiliate.postback", observationRegistry)
+                .contextualName("postback")
+                .start();
+
+        // Le clickId est une donnée de diagnostic, jamais un tag de métrique.
+        observation.highCardinalityKeyValue(
+                "click.id",
+                request.clickId().toString());
+
+        try (Observation.Scope scope = observation.openScope()) {
+
+            observation.event(Observation.Event.of("postback.received"));
+
             Number profileIdClaim = jwt.getClaim("profileId");
 
             if (profileIdClaim == null) {
-                throw new IllegalStateException("profileId claim is missing from JWT");
+                throw new IllegalStateException(
+                        "profileId claim is missing from JWT");
             }
 
             RateLimitDecision decision = postbackRateLimiter.checkLimit(profileIdClaim);
@@ -66,6 +84,8 @@ public class PostbackController {
 
             if (result.duplicate()) {
                 resultat = "doublon";
+                observation.event(
+                        Observation.Event.of("postback.duplicate"));
             } else {
                 resultat = "accepte";
             }
@@ -79,10 +99,22 @@ public class PostbackController {
                     .body(result.response());
 
         } catch (PostbackRejectedException exception) {
+
             raison = exception.getRejectionReason().name();
+            observation.error(exception);
+
+            throw exception;
+
+        } catch (RuntimeException exception) {
+
+            observation.error(exception);
             throw exception;
 
         } finally {
+
+            observation.lowCardinalityKeyValue("resultat", resultat);
+            observation.lowCardinalityKeyValue("raison", raison);
+
             Timer.builder("affiliate.postbacks")
                     .description("Durée de traitement des postbacks")
                     .tag("resultat", resultat)
@@ -94,6 +126,8 @@ public class PostbackController {
                             .tag("resultat", resultat)
                             .tag("raison", raison)
                             .register(meterRegistry));
+
+            observation.stop();
         }
     }
 }
