@@ -1,0 +1,36 @@
+
+# Maven build output
+target/
+
+# Git
+.git/
+.gitignore
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Documentation
+README.md
+docs/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Test reports
+surefire-reports/
