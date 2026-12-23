@@ -274,9 +274,16 @@
 		</dependency>
 
 		<dependency>
-    		<groupId>io.micrometer</groupId>
-    		<artifactId>micrometer-registry-otlp</artifactId>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-otlp</artifactId>
 		</dependency>
+
+
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
+
 
 	</dependencies>
 

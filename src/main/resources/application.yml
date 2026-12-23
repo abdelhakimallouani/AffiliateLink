@@ -48,6 +48,10 @@ management:
       exposure:
         include: health,info,metrics
 
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
   endpoint:
     health:
       show-details: never
