@@ -15,3 +15,9 @@ management:
         otlp:
           endpoint: ${OTEL_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
           transport: http
+
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTEL_LOGS_ENDPOINT:http://localhost:4318/v1/logs}
+          transport: http

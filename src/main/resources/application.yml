@@ -17,6 +17,9 @@ spring:
   docker:
     compose:
       enabled: false
+  task:
+    execution:
+      propagate-context: true
 
 affiliate:
   tracking:
