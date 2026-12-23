@@ -1,0 +1,23 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
+
+    logs:
+      receivers: [otlp]
+      exporters: [debug]
+
+# Ce collecteur reçoit les traces en OTLP HTTP ou gRPC et les affiche dans ses logs. Il n'enregistre pas encore les traces dans une base de données

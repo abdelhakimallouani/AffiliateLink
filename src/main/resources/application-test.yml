@@ -5,3 +5,8 @@ spring:
   session:
     jdbc:
       cleanup-cron: "-" # Disable cleanup cron for tests
+
+management:
+  opentelemetry:
+    tracing:
+      sampler: always-off # Cela évite d'exporter les traces pendant les tests

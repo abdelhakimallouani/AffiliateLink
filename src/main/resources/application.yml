@@ -17,6 +17,9 @@ spring:
   docker:
     compose:
       enabled: false
+  task:
+    execution:
+      propagate-context: true
 
 affiliate:
   tracking:
@@ -38,3 +41,36 @@ affiliate:
       enabled: true
       limit: 5
       window-seconds: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState
+  
+  info:
+    env:
+      enabled: true
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+info:
+  app:
+    name: AffiliateLink
+    description: Plateforme de gestion de campagnes d'affiliation
+    version: 1.0.0
+    contact: contact@exemple.com
+    developer: Equipe AffiliateLink

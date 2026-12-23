@@ -17,16 +17,14 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     private final HandlerExceptionResolver resolver;
 
     public RestAccessDeniedHandler(
-        @Qualifier("handlerExceptionResolver")
-        HandlerExceptionResolver resolver) {
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
         this.resolver = resolver;
     }
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
             AccessDeniedException accessDeniedException) {
-        log.warn("Access denied: {}", accessDeniedException.getMessage());
-
+        log.warn("event=ACCESS_DENIED");
         resolver.resolveException(request, response, null, accessDeniedException);
     }
 }

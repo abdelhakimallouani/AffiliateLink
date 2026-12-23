@@ -7,3 +7,17 @@ spring:
     url: jdbc:postgresql://localhost:5433/affiliatelink
     username: root
     password: ${DB_PASSWORD:20032014}
+
+management:
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+          transport: http
+
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTEL_LOGS_ENDPOINT:http://localhost:4318/v1/logs}
+          transport: http

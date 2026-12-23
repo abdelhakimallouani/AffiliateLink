@@ -6,11 +6,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import ma.youcode.affiliatelink.profile.entity.Admin;
 import ma.youcode.affiliatelink.profile.entity.Profile;
 import ma.youcode.affiliatelink.profile.enums.ProfileStatus;
 import ma.youcode.affiliatelink.profile.repository.ProfileRepository;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class AdminInitializer implements CommandLineRunner {
@@ -41,7 +43,7 @@ public class AdminInitializer implements CommandLineRunner {
             admin.setStatus(ProfileStatus.ACTIVE);
             profileRepository.save(admin);
 
-            System.out.println("Admin account created.");
+            log.info("event=ADMIN_ACCOUNT_CREATED");
             return;
         }
 
@@ -56,9 +58,9 @@ public class AdminInitializer implements CommandLineRunner {
                 admin.setPasswordHash(
                         passwordEncoder.encode(adminPassword));
 
-                System.out.println("Admin password updated.");
+                log.info("event=ADMIN_PASSWORD_UPDATED");
             } else {
-                System.out.println("Admin password is correct.");
+                log.debug("event=ADMIN_PASSWORD_VERIFIED");
             }
 
             profileRepository.save(admin);
