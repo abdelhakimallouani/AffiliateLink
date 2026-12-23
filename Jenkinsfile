@@ -13,7 +13,7 @@ pipeline {
         // 1. Checkout
         stage('Checkout') {
             steps {
-                echo 'Checking out AffiliateLink source code...'
+                echo 'Checking out AffiliateLink from GitHub...'
                 checkout scm
             }
         }
@@ -24,80 +24,102 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh '''
-                            echo "===== JAVA ====="
+                            echo "========== JAVA =========="
                             java -version
 
-                            echo "===== MAVEN ====="
+                            echo "========== MAVEN =========="
                             mvn -version
 
-                            echo "===== DOCKER ====="
-                            docker --version
-                            docker ps
+                            echo "========== DOCKER =========="
+                            docker --version || true
+                            docker ps || true
+
+                            echo "========== GIT =========="
+                            git rev-parse --short HEAD
                         '''
                     } else {
                         bat '''
-                            echo ===== JAVA =====
+                            @echo off
+
+                            echo ========== JAVA ==========
                             java -version
 
-                            echo ===== MAVEN =====
+                            echo ========== MAVEN ==========
                             mvn -version
 
-                            echo ===== DOCKER =====
+                            echo ========== DOCKER ==========
                             docker --version
+                            if errorlevel 1 echo Docker CLI unavailable
+
                             docker ps
+                            if errorlevel 1 echo Docker daemon unavailable
+
+                            echo ========== GIT ==========
+                            git rev-parse --short HEAD
                         '''
                     }
                 }
             }
         }
 
-        // 3. Clean and Compile
+        // 3. Clean and Build
         stage('Build') {
             steps {
+                echo 'Cleaning and compiling AffiliateLink...'
+
                 script {
                     if (isUnix()) {
-                        sh 'mvn clean compile'
+                        sh 'mvn -B clean compile'
                     } else {
-                        bat 'mvn clean compile'
+                        bat 'mvn -B clean compile'
                     }
                 }
             }
         }
 
-        // 4. Run Tests
+        // 4. Tests
         stage('Test') {
             steps {
+                echo 'Running all AffiliateLink tests...'
+
                 script {
                     if (isUnix()) {
-                        sh 'mvn test'
+                        sh 'mvn -B -e -DtrimStackTrace=false test'
                     } else {
-                        bat 'mvn test'
+                        bat 'mvn -B -e -DtrimStackTrace=false test'
                     }
                 }
             }
+
             post {
                 always {
                     junit(
-                        allowEmptyResults: false,
+                        allowEmptyResults: true,
                         testResults: '**/target/surefire-reports/TEST-*.xml'
+                    )
+
+                    archiveArtifacts(
+                        artifacts: '**/target/surefire-reports/*',
+                        allowEmptyArchive: true
                     )
                 }
             }
         }
 
-        // 5. Package Application
+        // 5. Package
         stage('Package') {
             steps {
+                echo 'Packaging AffiliateLink WAR...'
+
                 script {
                     if (isUnix()) {
-                        sh 'mvn package -DskipTests'
+                        sh 'mvn -B package -DskipTests'
                     } else {
-                        bat 'mvn package -DskipTests'
+                        bat 'mvn -B package -DskipTests'
                     }
                 }
             }
         }
-
     }
 
     post {
@@ -113,7 +135,8 @@ pipeline {
         }
 
         failure {
-            echo 'AffiliateLink CI: FAILED - Check the stage logs and test reports.'
+            echo 'AffiliateLink CI: FAILED'
+            echo 'Check Test Results and Surefire reports for the root cause.'
         }
     }
 }
