@@ -169,6 +169,26 @@ pipeline {
                 }
             }
         }
+
+        // 7. Docker Build and Push
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    bat '''
+                        @echo off
+                        echo %DOCKERHUB_TOKEN%| docker login -u %DOCKERHUB_USER% --password-stdin || exit /b 1
+                        docker build -t %DOCKERHUB_USER%/affiliatelink:%BUILD_NUMBER% -t %DOCKERHUB_USER%/affiliatelink:latest . || exit /b 1
+                        docker push %DOCKERHUB_USER%/affiliatelink:%BUILD_NUMBER% || exit /b 1
+                        docker push %DOCKERHUB_USER%/affiliatelink:latest || exit /b 1
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
