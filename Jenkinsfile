@@ -49,10 +49,6 @@ pipeline {
 
                             echo ========== DOCKER ==========
                             docker --version
-                            if errorlevel 1 echo Docker CLI unavailable
-
-                            docker ps
-                            if errorlevel 1 echo Docker daemon unavailable
 
                             echo ========== GIT ==========
                             git rev-parse --short HEAD
@@ -62,7 +58,52 @@ pipeline {
             }
         }
 
-        // 3. Clean and Build
+        // 3. Docker Diagnostic
+        stage('Docker Diagnostic') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh '''
+                            echo "========== USER =========="
+                            whoami
+
+                            echo "========== DOCKER PATH =========="
+                            command -v docker || true
+
+                            echo "========== DOCKER VERSION =========="
+                            docker version || true
+
+                            echo "========== DOCKER CONTAINERS =========="
+                            docker ps || true
+
+                            echo "========== DOCKER HOST =========="
+                            printenv DOCKER_HOST || true
+                        '''
+                    } else {
+                        bat '''
+                            @echo off
+
+                            echo ========== WINDOWS USER ==========
+                            whoami
+
+                            echo ========== DOCKER EXECUTABLE ==========
+                            where.exe docker
+
+                            echo ========== DOCKER VERSION ==========
+                            docker version
+
+                            echo ========== DOCKER CONTAINERS ==========
+                            docker ps
+
+                            echo ========== DOCKER HOST ==========
+                            echo %DOCKER_HOST%
+                        '''
+                    }
+                }
+            }
+        }
+
+        // 4. Clean and Build
         stage('Build') {
             steps {
                 echo 'Cleaning and compiling AffiliateLink...'
@@ -77,7 +118,7 @@ pipeline {
             }
         }
 
-        // 4. Tests
+        // 5. Run Tests
         stage('Test') {
             steps {
                 echo 'Running all AffiliateLink tests...'
@@ -106,7 +147,7 @@ pipeline {
             }
         }
 
-        // 5. Package
+        // 6. Package Application
         stage('Package') {
             steps {
                 echo 'Packaging AffiliateLink WAR...'
@@ -136,7 +177,7 @@ pipeline {
 
         failure {
             echo 'AffiliateLink CI: FAILED'
-            echo 'Check Test Results and Surefire reports for the root cause.'
+            echo 'Check Docker Diagnostic and Surefire reports.'
         }
     }
 }
