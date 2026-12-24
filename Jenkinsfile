@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -6,6 +5,10 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         skipDefaultCheckout(true)
+    }
+
+    environment {
+        AFFILIATE_IP_HASH_SECRET = credentials('affiliate-ip-hash-secret')
     }
 
     stages {
@@ -45,7 +48,7 @@ pipeline {
                             java -version
 
                             echo ========== MAVEN ==========
-                            mvn -version
+                            call mvn -version
 
                             echo ========== DOCKER ==========
                             docker --version
