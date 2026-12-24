@@ -9,6 +9,11 @@ pipeline {
 
     environment {
         AFFILIATE_IP_HASH_SECRET = credentials('affiliate-ip-hash-secret')
+
+        // Valeurs factices, réservées aux tests
+        ADMIN_EMAIL    = 'admin@test.local'
+        ADMIN_PASSWORD = 'TestAdmin123!'
+        JWT_SECRET     = 'dGVzdC1vbmx5LWp3dC1zZWNyZXQta2V5LTMyLWJ5dGVzIQ=='
     }
 
     stages {
