@@ -1,6 +1,5 @@
 
-# Maven build output
-target/
+# Maven build outpu/
 
 # Git
 .git/
@@ -34,3 +33,5 @@ docs/
 
 # Test reports
 surefire-reports/
+*.pem
+*.md

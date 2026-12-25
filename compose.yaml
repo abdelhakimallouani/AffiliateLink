@@ -1,0 +1,35 @@
+services:
+  app:
+    image: ${APP_IMAGE}:${APP_TAG}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${APP_PORT}:8080"
+    mem_limit: 640m
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    mem_limit: 256m
+
+volumes:
+  db_data:

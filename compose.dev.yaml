@@ -1,0 +1,64 @@
+
+# services:
+#   postgres:
+#     image: postgres:18
+#     container_name: affiliatelink-db
+#     restart: unless-stopped
+#     environment:
+#       POSTGRES_DB: ${POSTGRES_DB}
+#       POSTGRES_USER: ${POSTGRES_USER}
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+#     ports:
+#       - "${POSTGRES_PORT:-5432}:5432"
+#     volumes:
+#       - affiliatelink_data:/var/lib/postgresql
+  
+#   otel-collector:
+#     image: otel/opentelemetry-collector:0.167.0
+#     container_name: affiliatelink-otel-collector
+#     restart: unless-stopped
+#     command: ["--config=/etc/otelcol/config.yaml"]
+#     volumes:
+#       - ./otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
+#     ports:
+#       - "4317:4317"
+#       - "4318:4318"
+
+# volumes:
+#   affiliatelink_data:
+
+
+# Pourquoi supprimer l'ancien service otel-collector ?
+# Parce que la stack LGTM embarque déjà un OpenTelemetry Collector. Nous évitons ainsi d'avoir deux Collectors qui utilisent les mêmes ports.
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: affiliatelink-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - affiliatelink_data:/var/lib/postgresql
+
+  grafana:
+    image: grafana/otel-lgtm:latest
+    container_name: affiliatelink-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - grafana_lgtm_data:/data
+      - ./observability/grafana/provisioning/dashboards/dashboards.yml:/otel-lgtm/grafana/conf/provisioning/dashboards/affiliatelink.yaml:ro
+      - ./observability/grafana/provisioning/dashboards/affiliatelink:/otel-lgtm/grafana/conf/provisioning/dashboards/affiliatelink:ro
+
+volumes:
+  affiliatelink_data:
+  grafana_lgtm_data:
+
